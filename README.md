@@ -29,6 +29,7 @@ csv_to_json.py                     Parses and validates the CSV
 rebuild_from_csv.js                Rebuilds the question data inside index.html
 test_tool.js                       Regression suite (scoring, rendering, PDF, partners)
 .github/workflows/rebuild-uera.yml Rebuilds, tests and publishes when the CSV changes
+build-site.mjs, wrangler.jsonc     Cloudflare build: published files, security headers, addresses
 theme.css, theme.js                Shared jcady.org design system (see THEME.md)
 partners/                          Coach partner list and logos (see partners/README.md)
 docs/ARCHITECTURE.md               How it fits together, with UML diagrams
@@ -40,7 +41,7 @@ LICENSE.md                         License
 
 ## How the tool is built
 
-The questions live in the CSV, not in the code. Changing a question means editing the CSV and opening a pull request. A GitHub Action parses the CSV, rebuilds the data inside `index.html`, runs the regression suite, and on `main` commits the rebuilt file, which GitHub Pages then publishes. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The questions live in the CSV, not in the code. Changing a question means editing the CSV and opening a pull request. A GitHub Action parses the CSV, rebuilds the data inside `index.html`, runs the regression suite, and on `main` commits the rebuilt file, which Cloudflare then publishes. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Run it locally
 

@@ -6,7 +6,7 @@ How UERA is put together, as of the current `main` branch. Diagrams are Mermaid 
 1. **Private.** Nothing the athlete enters is stored or sent. Everything runs in the browser.
 2. **Source-grounded.** Every question and learning link comes from one reviewed file, the CSV.
 3. **Safe to change.** A bad edit to the questions must fail the build, not reach the live site.
-4. **Free to host, easy to maintain.** Static files on GitHub Pages, no server, no database.
+4. **Free to host, easy to maintain.** Static files on Cloudflare (free plan), no server, no database. A push to `main` runs `build-site.mjs`, which copies only the public files and writes the security headers.
 5. **Co-brandable.** A licensed coach's name and logo can appear without changing scoring.
 
 ## How it's put together
@@ -51,7 +51,7 @@ flowchart LR
   A2 --> A3["test_tool.js: scoring, rendering, PDF, partners"]
   A3 -->|"fails build if any check fails"| X2["Stop"]
   A3 --> M{"On main?"}
-  M -->|"yes"| C["Commit rebuilt index.html"] --> P["GitHub Pages publishes uera.jcady.org"]
+  M -->|"yes"| C["Commit rebuilt index.html"] --> P["Cloudflare publishes uera.jcady.org"]
   M -->|"no (pull request)"| V["Check only, nothing committed"]
 ```
 
