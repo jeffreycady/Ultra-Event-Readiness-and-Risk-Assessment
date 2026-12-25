@@ -1,0 +1,15 @@
+{
+  // uera.jcady.org on Cloudflare: static files only, no server code.
+  // A push to main runs "node build-site.mjs", then "npx wrangler deploy".
+  // http:// addresses are sent to https:// by a redirect rule on the zone.
+  "name": "uera-jcady-org",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [{ "pattern": "uera.jcady.org/*", "zone_name": "jcady.org" }],
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "none",
+    "not_found_handling": "404-page"
+  }
+}
