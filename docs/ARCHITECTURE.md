@@ -145,6 +145,7 @@ sequenceDiagram
 - Static site, no server, no stored data. Visitors cannot change content.
 - Third-party scripts are jsPDF (version pinned, integrity hash) and pdf.js (version pinned, no integrity hash because it loads as a module). Both come from cdnjs. See [SECURITY.md](../SECURITY.md) for reporting.
 - User-controlled input that reaches the page (the `coach` query value and the partner list) is validated before use. Uploaded report data is read from a PDF the athlete chooses; its validation has not been separately reviewed. `test_tool.js` covers the partner cases, including a rejected `__proto__` key.
+- `prefillFromLink()` reads an event name and date from the part of the address after `#`. The name is capped at 120 characters, cleaned of control characters and escaped like a typed one. The date must be a real `YYYY-MM-DD` day. Neither replaces an entry, and the feedback form leaves that part of the address out.
 - The feedback form posts to Formspree only when the visitor submits it.
 
 ## Limits worth knowing

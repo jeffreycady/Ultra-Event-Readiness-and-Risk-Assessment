@@ -4702,6 +4702,34 @@ function daysUntilText(dateStr){
   return `${Math.abs(d)} days since`;
 }
 
+/* A race page can link here with its name and start date already filled in:
+     https://uera.jcady.org/#event=Javelina%20100K&date=2027-10-30
+   They come after the #, which the browser keeps to itself, so the race never reaches a server
+   or the visit counter. Both are optional. The name is treated as plain text and capped, a date
+   that isn't a real YYYY-MM-DD day is ignored, and neither replaces something already entered. */
+const LINK_NAME_MAX = 120;
+function cleanLinkName(v){
+  const t = String(v || '').replace(/[\p{C}\p{Z}\s]+/gu, ' ').trim();
+  return Array.from(t).slice(0, LINK_NAME_MAX).join('').trim();
+}
+function cleanLinkDate(v){
+  if(!/^20\d{2}-\d{2}-\d{2}$/.test(v || '')) return '';
+  const d = new Date(v+'T00:00:00Z');
+  return !isNaN(d) && d.toISOString().slice(0,10) === v ? v : '';
+}
+function prefillFromLink(){
+  try{
+    const p = new URLSearchParams(window.location.hash.slice(1));
+    const name = cleanLinkName(p.get('event'));
+    const date = cleanLinkDate(p.get('date'));
+    if(name && !state.eventName) state.eventName = name;
+    if(date && !state.eventDate){
+      state.eventDate = date;
+      state.phase = suggestPhase(date) || 'taper';
+    }
+  }catch(e){}
+}
+
 /* Note: the topo contour pattern (--contour-pattern) and the
    waypointIcon() function used below are provided by theme.js,
    loaded in <head>. */
@@ -5541,7 +5569,7 @@ function attachEvents(){
     document.getElementById('fb-ctx-event-type').value = state.eventType;
     document.getElementById('fb-ctx-first-event').value = state.isFirstEvent ? 'yes' : 'no';
     document.getElementById('fb-ctx-screen').value = state.screen + (state.screen==='stepper' ? ' (step '+(state.step+1)+' of '+CATEGORIES.length+', '+CATEGORIES[state.step].name+')' : '');
-    document.getElementById('fb-ctx-url').value = window.location.href;
+    document.getElementById('fb-ctx-url').value = window.location.href.split('#')[0]; // leaves out a race name from a link
     const nextField = document.getElementById('fb-next');
     if(nextField) nextField.value = window.location.origin + window.location.pathname + '?feedbackSent=true';
     feedbackModal.classList.add('open');
@@ -5778,6 +5806,7 @@ function attachEvents(){
   }catch(e){}
 })();
 
+prefillFromLink();
 render();
 preloadCoachLogos();
 loadPartnerRegistry();

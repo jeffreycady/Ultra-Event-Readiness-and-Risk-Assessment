@@ -309,6 +309,66 @@ async function main() {
     check('Partner branding checks (threw: ' + e.message + ')', false);
   }
 
+  // Links that fill in the event name and date: #event=...&date=...
+  console.log('\nRace links (#event and #date)');
+  try {
+    const open = async (tail, act) => {
+      const vc4 = new VirtualConsole(); const errs = [];
+      vc4.on('jsdomError', e => { if (!String(e.message).includes('Not implemented')) errs.push(e.message); });
+      const h4 = rawHtml.replace(/<script type="module">[\s\S]*?<\/script\b[^>]*>/, '')
+        .replace('<link rel="stylesheet" href="theme.css">', '')
+        .replace('<script src="theme.js"></script>', '<script>' + fs.readFileSync(jsPath, 'utf8') + '</script>');
+      const d = new JSDOM(h4, { url: 'https://uera.jcady.org/' + tail, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc4 });
+      await wait(60);
+      const doc = d.window.document;
+      if (act) act(d.window, doc);
+      const out = {
+        name: doc.getElementById('eventName') && doc.getElementById('eventName').value,
+        date: doc.getElementById('eventDate') && doc.getElementById('eventDate').value,
+        phase: d.window.eval('state.phase'), type: d.window.eval('state.eventType'),
+        injected: !!doc.querySelector('#app .hero-meta img, #app .hero-meta script, #app .hero-meta b'), errs
+      };
+      d.window.close();
+      return out;
+    };
+    const enc = encodeURIComponent;
+    const day = n => { const d = new Date(Date.now() + n * 86400000); return d.toISOString().slice(0, 10); };
+    const far = day(90), near = day(10);
+
+    const plain = await open('');
+    check('With no link details the start page is empty as before', plain.name === '' && plain.date === '' && plain.phase === 'taper' && !plain.errs.length);
+    const a = await open('#event=' + enc('Déjà Vu 50K') + '&date=' + far);
+    check('Name and date are filled in, accents kept, build phase set', a.name === 'Déjà Vu 50K' && a.date === far && a.phase === 'build' && a.type === 'ultra' && !a.errs.length);
+    const b = await open('#event=' + enc("C&O Canal 100 Mile + O'Brien #1 100%") + '&date=' + near);
+    check('Ampersand, plus, apostrophe, hash and percent survive; near date sets the taper phase', b.name === "C&O Canal 100 Mile + O'Brien #1 100%" && b.date === near && b.phase === 'taper');
+    const c = await open('?coach=jeff#event=Test&date=' + far);
+    check('Works beside ?coach=', c.name === 'Test' && c.date === far);
+    const only = await open('#event=Test'), onlyD = await open('#date=' + far);
+    check('Either one can be missing', only.name === 'Test' && only.date === '' && only.phase === 'taper' && onlyD.name === '' && onlyD.date === far);
+    const evil = '"><img src=x onerror=alert(1)><script>alert(1)<\/script><b>x</b>';
+    const x = await open('#event=' + enc(evil) + '&date=' + far);
+    check('Markup in the name stays plain text', x.name === evil && !x.injected && !x.errs.length);
+    const long = await open('#event=' + enc('é'.repeat(5000)));
+    check('A very long name is capped at 120 characters', Array.from(long.name).length === 120);
+    const ctl = await open('#event=' + enc('  Big\u0000\n\t\u202e  Race \u200b '));
+    check('Control and invisible characters are removed', ctl.name === 'Big Race');
+    let badDates = true;
+    for (const v of ['2027-02-30', '2027-13-01', '27-01-01', '2027-1-1', '2027-01-01"onfocus="x', '1999-01-01', 'tomorrow', '']) {
+      const r = await open('#event=Test&date=' + enc(v));
+      if (r.date !== '' || r.phase !== 'taper' || r.name !== 'Test' || r.errs.length) { badDates = false; console.log('    bad date accepted: ' + v); }
+    }
+    check('Dates that are not real days are ignored', badDates);
+    const odd = await open('#%E0%A4%A&event=%&date=%zz');
+    check('A broken link still opens the page', odd.name !== null && odd.date === '' && !odd.errs.length);
+    const kept = await open('#event=Linked&date=' + far, (w) => { w.eval("state.eventName='Mine'; state.eventDate='2027-01-02'; prefillFromLink(); render(false);"); });
+    check('Something already entered is not replaced', kept.name === 'Mine' && kept.date === '2027-01-02');
+    let fbUrl = '';
+    await open('?coach=jeff#event=Secret', (w, doc) => { doc.getElementById('feedbackBtn').click(); fbUrl = doc.getElementById('fb-ctx-url').value; });
+    check('The feedback form does not carry the race name', fbUrl === 'https://uera.jcady.org/?coach=jeff');
+  } catch (e) {
+    check('Race link checks (threw: ' + e.message + ')', false);
+  }
+
   printSummaryAndExit();
 }
 

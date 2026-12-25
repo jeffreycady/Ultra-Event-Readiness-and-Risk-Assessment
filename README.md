@@ -14,9 +14,11 @@ A free readiness and risk assessment for ultramarathons, mountaineering, ski mou
 - Exports a PDF report. A hidden data block in the PDF lets the athlete upload an earlier report later and compare before and after.
 - Lets a licensed coach send athletes a branded link (`?coach=slug`) that shows the coach's name and logo on the start page, the results and the PDF. See [partners/README.md](partners/README.md).
 
+- Opens with the event name and start date already filled in when a link carries them, as the race pages on races.jcady.org do: `https://uera.jcady.org/#event=Javelina%20100K&date=2027-10-30`. Both are optional.
+
 ## Privacy
 
-Everything runs in the visitor's browser. Answers are not stored and not sent anywhere. The only thing saved on the device is the light/dark choice. The optional feedback form is the only thing that sends data, and only when someone submits it. Partner logos are loaded only from this repo's own `partners/` folder, so a branded link makes no requests to other sites.
+Everything runs in the visitor's browser. Answers are not stored and not sent anywhere. The only thing saved on the device is the light/dark choice. The optional feedback form is the only thing that sends data, and only when someone submits it. Partner logos are loaded only from this repo's own `partners/` folder, so a branded link makes no requests to other sites. A race name and date in a link sit after the `#`, which browsers don't send to any server.
 
 ## Repo layout
 
