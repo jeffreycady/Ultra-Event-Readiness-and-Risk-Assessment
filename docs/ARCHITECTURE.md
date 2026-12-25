@@ -10,7 +10,7 @@ How UERA is put together, as of the current `main` branch. Diagrams are Mermaid 
 5. **Co-brandable.** A licensed coach's name and logo can appear without changing scoring.
 
 ## How it's put together
-- **One page.** `index.html` holds the markup, styles, application code and the question data. Outside code and assets come from three places: jsPDF (CDN, version pinned with an integrity hash), pdf.js (CDN, version pinned, loaded as a module so it has no integrity hash) and Google Fonts. Shared styling comes from `theme.css` and `theme.js`.
+- **One page.** `index.html` holds the markup, styles, application code and the question data. Outside code and assets come from four places: jsPDF (CDN, version pinned with an integrity hash), pdf.js (CDN, version pinned, loaded as a module so it has no integrity hash), GoatCounter (visit counts) and Google Fonts. Shared styling comes from `theme.css` and `theme.js`.
 - **Questions are data.** `CATEGORIES` in `index.html` holds ten categories, each with questions, options, remediation steps and learning links. It is generated from `questions-and-learning-links.csv`. Do not edit the generated block by hand.
 - **State is in memory.** A single `state` object tracks screen, step, event details, answers and comparison data. Answers are never written to `localStorage` or cookies. The only stored value is the light/dark choice.
 - **Scoring.** Each category score is the average of its answered questions, each scaled 0 to 1 by the chosen option's position, times 100. "N/A" answers count as 0 risk and informational-only questions are excluded. The overall score is the mean of the category scores. Tiers: below 34 Low, below 67 Moderate, otherwise High.
@@ -31,6 +31,7 @@ flowchart LR
   FONTS["Google Fonts"]
   FORM["Formspree (feedback form, only on submit)"]
   FW["jcady.org/framework.html (sources)"]
+  COUNT["GoatCounter (visit counts, no answers)"]
   HTML --> THEME
   HTML -- "fetch, same origin" --> PJ
   HTML --> JSPDF
@@ -38,6 +39,7 @@ flowchart LR
   HTML -.-> FONTS
   HTML -. "user submits feedback" .-> FORM
   HTML -. "links" .-> FW
+  HTML -.-> COUNT
 ```
 
 ## Build and publish pipeline
@@ -56,6 +58,12 @@ flowchart LR
 ```
 
 The workflow runs only when the CSV changes. Changes to `index.html` made directly are published as they are, without the rebuild step, so run `test_tool.js` before pushing them.
+
+## Undo a change
+
+Revert the commit on `main` and push: the site is rebuilt from the earlier files. If the change was in the CSV, revert the CSV and let the workflow rebuild `index.html`, so that the two stay the same. This repository is the only copy that matters, because the site stores nothing.
+
+The build (`node build-site.mjs`) stops if a page links to a local file that isn't published, and the site then stays on its last good version. A new outside script, image source, form or data source must first be allowed in `build-site.mjs`, or the browser blocks it.
 
 ## Screen states
 
@@ -143,7 +151,7 @@ sequenceDiagram
 
 ## Security notes
 - Static site, no server, no stored data. Visitors cannot change content.
-- Third-party scripts are jsPDF (version pinned, integrity hash) and pdf.js (version pinned, no integrity hash because it loads as a module). Both come from cdnjs. See [SECURITY.md](../SECURITY.md) for reporting.
+- Third-party scripts are jsPDF (version pinned, integrity hash) and pdf.js (version pinned, no integrity hash because it loads as a module), both from cdnjs, and the GoatCounter visit counter (no integrity hash). See [SECURITY.md](../SECURITY.md) for reporting.
 - User-controlled input that reaches the page (the `coach` query value and the partner list) is validated before use. Uploaded report data is read from a PDF the athlete chooses; its validation has not been separately reviewed. `test_tool.js` covers the partner cases, including a rejected `__proto__` key.
 - `prefillFromLink()` reads an event name and date from the part of the address after `#`. The name is capped at 120 characters, cleaned of control characters and escaped like a typed one. The date must be a real `YYYY-MM-DD` day. Neither replaces an entry, and the feedback form leaves that part of the address out.
 - The feedback form posts to Formspree only when the visitor submits it.
@@ -152,3 +160,6 @@ sequenceDiagram
 - The generated question block in `index.html` is large, so diffs on `index.html` are hard to review. Review changes in the CSV.
 - Direct edits to `index.html` bypass the CSV rebuild, so the two can drift unless the workflow is rerun.
 - Scoring treats all questions equally within a category. Categories are weighted equally in the overall score. That is a design choice, not a research finding.
+- Everything runs on free plans: Cloudflare static files, GitHub Actions, and Formspree for the feedback form.
+- The workflow's test packages are installed fresh on each run, and only jsPDF has a fixed version there, so a new release of another one could break a run without any change here.
+- `rebuild-uera.yml` in the root folder is an old copy of the workflow. Only the one in `.github/workflows/` runs.
