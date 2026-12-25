@@ -90,8 +90,9 @@ addEventListener('securitypolicyviolation', (e) => { box.textContent += '\\n' + 
   for (const p of pages) writeFileSync(join('dist', p), readFileSync(p, 'utf8').replace(/<head>/i, '<head><script src="/csp-test.js"></script>'));
 }
 
+if (test) writeFileSync('dist/csp-test.js', readFileSync('dist/csp-test.js', 'utf8') + readFileSync('cloudflare-test.mjs', 'utf8'));
 const headers = {
-  [test ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy']: policy,
+  ['Content-Security-Policy']: policy,
   'Strict-Transport-Security': 'max-age=15552000',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
