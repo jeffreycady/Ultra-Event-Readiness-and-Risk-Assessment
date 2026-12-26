@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-Parses questions-and-learning-links-v2.csv into a JSON structure grouped by
+Parses questions-and-learning-links.csv into a JSON structure grouped by
 category id -> variant key -> {questions, actions, resources}.
-This is an intermediate format; the Node build script merges it into the
+This is an intermediate format; the Node build script (rebuild_from_csv.js) merges it into the
 tool's existing CATEGORIES/RESOURCES objects (preserving fields the CSV
 doesn't capture, like taglines and remediation summaries).
+
+Usage: python3 csv_to_json.py <questions.csv> <out.json>
 """
 import csv
 import json
@@ -17,6 +19,7 @@ def main(csv_path, out_path):
     # structure: data[category_id][variant_key] = {questions: [], actions: [], article: {}, video: {}}
     data = {}
 
+    # Every list a category can have, made the first time a row mentions it.
     def bucket(cat_id, variant):
         data.setdefault(cat_id, {})
         data[cat_id].setdefault(variant, {'questions': [], 'actions': [], 'article': None, 'video': None})
@@ -76,6 +79,7 @@ def main(csv_path, out_path):
         else:
             errors.append(f'Line {i}: unrecognized Row Type: {row_type!r}')
 
+    # All mistakes are shown at once, and nothing is written, so a bad file never reaches the page.
     if errors:
         print('PARSE ERRORS:', file=sys.stderr)
         for e in errors:

@@ -4,6 +4,7 @@
   // http:// addresses are sent to https:// by a redirect rule on the zone.
   "name": "uera-jcady-org",
   "compatibility_date": "2026-12-01",
+  // No workers.dev or preview addresses: uera.jcady.org is the only way in.
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "uera.jcady.org/*", "zone_name": "jcady.org" }],

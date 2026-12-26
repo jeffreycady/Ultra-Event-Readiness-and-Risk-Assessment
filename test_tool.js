@@ -16,7 +16,7 @@ function plainScripts(src) {
   return out;
 }
 /**
- * test_tool.js — automated regression suite for ultra-event-readiness-check.html
+ * test_tool.js — automated regression suite for index.html (the whole tool)
  *
  * Usage: node test_tool.js <path-to-index.html> <path-to-theme.css> <path-to-theme.js>
  * Exits 0 if everything passes, 1 otherwise (with details on what failed).
@@ -65,6 +65,7 @@ function loadDom(rawHtml) {
 
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
+// Answers everything with the best option (must score 0) or the worst one (must score 100), for one event type.
 async function runBoundary(rawHtml, radioValue, checkBox, strategy) {
   const { dom, jsErrors } = loadDom(rawHtml);
   const win = dom.window, doc = win.document;
@@ -114,6 +115,7 @@ async function runBoundary(rawHtml, radioValue, checkBox, strategy) {
   return { score, expected, jsErrors };
 }
 
+// Makes a real PDF and looks inside it. The scripts from the CDN are swapped for local copies, since tests run offline.
 async function runPdfSmokeTest(rawHtml, url, inspect) {
   const jsPdfSrc = fs.readFileSync(
     require.resolve('jspdf/dist/jspdf.umd.min.js'), 'utf8'

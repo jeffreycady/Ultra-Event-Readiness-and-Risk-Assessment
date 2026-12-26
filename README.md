@@ -5,6 +5,7 @@ A free readiness and risk assessment for ultramarathons, mountaineering, ski mou
 **Live tool:** https://uera.jcady.org
 **How it's scored, and the sources:** https://www.jcady.org/framework.html
 **Built by:** [Jeff Cady](https://jcady.org), UESCA Certified Ultrarunning Coach
+**How it all fits together:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## What it does
 
@@ -29,6 +30,7 @@ csv_to_json.py                     Parses and validates the CSV
 rebuild_from_csv.js                Rebuilds the question data inside index.html
 test_tool.js                       Regression suite (scoring, rendering, PDF, partners)
 .github/workflows/rebuild-uera.yml Rebuilds, tests and publishes when the CSV changes
+rebuild-uera.yml                   An older copy of that workflow. GitHub never runs it from here
 build-site.mjs, wrangler.jsonc     Cloudflare build: published files, security headers, addresses
 theme.css, theme.js                Shared jcady.org design system (see THEME.md)
 partners/                          Coach partner list and logos (see partners/README.md)
@@ -64,6 +66,20 @@ node test_tool.js index.html.rebuilt theme.css theme.js
 ```
 
 These are the same steps the GitHub Action runs. Review `test_tool.js` before relying on a single run: it checks scoring and rendering, not whether the underlying research claims are correct.
+
+## Deploy
+
+**A push to `main` goes live by itself.** Cloudflare runs `node build-site.mjs`, then `npx wrangler deploy` (Worker `uera-jcady-org`, static files only). A change to documents or test scripts alone starts no build. A changed CSV goes live through the GitHub Action's own commit.
+
+A change made straight in `index.html` is published without any test, so run the checks above first. A new outside script, image source, form or data source is blocked by the browser until it is allowed in `build-site.mjs`.
+
+## Undo a change
+
+1. Find the change in the [list of commits](https://github.com/jeffreycady/Ultra-Event-Readiness-and-Risk-Assessment/commits/main).
+2. `git revert <commit>`, then push. For a question change, revert the commit that changed the **CSV** and let the GitHub Action rebuild the page. Reverting only the automated commit leaves the two different, and the next CSV change brings the bad version back.
+3. Faster, when the site is broken: in Cloudflare, open the Worker `uera-jcady-org`, then Deployments, pick the last good version and choose Rollback. Then do step 2 as well.
+
+The site stores nothing, so undoing a change never loses data. If Cloudflare itself is the problem, GitHub Pages still builds the site from `main`: in Cloudflare's DNS settings for `jcady.org`, set the `uera` record to "DNS only".
 
 ## Contributing
 

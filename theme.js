@@ -20,6 +20,7 @@
           waypointIcon('#CB5A28', 44);
    ============================================================ */
 
+// This file is the same in every jcady.org site that uses it: change it in all of them (see THEME.md).
 (function(){
   const contourSVG = `
   <svg xmlns='http://www.w3.org/2000/svg' width='240' height='160'>

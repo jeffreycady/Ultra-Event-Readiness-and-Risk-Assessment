@@ -3,8 +3,8 @@ name: Rebuild UERA from CSV
 # Runs whenever the CSV changes. On any branch, this validates the CSV and
 # rebuilds the tool as a check (useful on pull requests, before merging).
 # On main specifically, if everything passes, it commits the rebuilt
-# index.html back to the repo — which is what actually updates the live
-# site, since GitHub Pages deploys from main.
+# index.html back to the repo. That commit is what updates the live site,
+# because Cloudflare deploys main (see docs/ARCHITECTURE.md).
 on:
   push:
     paths:

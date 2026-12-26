@@ -3455,6 +3455,18 @@ const CATEGORIES = [
    sets depending on how far out the event is. Everything else
    is phase-agnostic.
 ========================================================= */
+/* ---- A map of this script ----
+   1. Questions (generated from the CSV) and the helpers that pick the right ones: getQuestions, getTagline,
+      getRemediation, getResources. They all depend on the event type, the phase and "my first event".
+   2. Featured coach: whose name and logo show (?coach=...).
+   3. Learning links (generated from the CSV), questionnaire version, license prices.
+   4. PDF: generatePDF, generateComparePDF, and parseUeraPdf, which reads a report back.
+   5. State, race links, scoring.
+   6. One render function for each screen: renderHero, renderStepper, renderResults, renderCompare.
+   7. render() draws the current screen from scratch, and attachEvents() wires its buttons.
+
+   The two generated blocks are written over whenever the CSV changes: never add notes inside them.
+   What the CSV doesn't hold (category names, taglines, the summary line above each checklist) is edited here. */
 const EVENT_TYPE_EXTRA_KEY = {
   ultra:'firstUltraExtra', mountaineering:'firstMountaineeringExtra',
   skimo:'firstSkimoExtra', hike:'firstHikeExtra'
@@ -3477,6 +3489,7 @@ const EVENT_TYPE_FIRST_LABEL = {
   skimo:'This is my first skimo race',
   hike:'This is my first long-distance hike or trek'
 };
+// The extra questions, checklist and links for someone's first event of this kind, or null.
 function currentExtra(cat){
   if(!state.isFirstEvent) return null;
   const key = EVENT_TYPE_EXTRA_KEY[state.eventType];
@@ -3503,6 +3516,7 @@ function getRemediation(ci){
   const extra = currentExtra(cat);
   return extra ? { summary: base.summary, actions:[...base.actions, ...extra.remediationActions] } : base;
 }
+// More than three weeks out there is still time to train, so the questions differ from the last weeks.
 function suggestPhase(dateStr){
   const d = daysUntil(dateStr);
   if(d===null) return null;
@@ -3605,6 +3619,7 @@ function coachLogoImg(coach, cls){
   const p = coachLogoPath(coach);
   return p ? `<img class="${cls}" src="${p}" alt="${escapeHtml(coach.name)} logo" onerror="this.remove()">` : '';
 }
+// Order: ?coach=slug in the address, then the site the visitor came from, then the default.
 function getFeaturedCoach(){
   let slug = null;
   try{ slug = new URLSearchParams(window.location.search).get('coach'); }catch(e){}
@@ -4029,6 +4044,7 @@ const PDF_COLORS = {
   accent:'#CB5A28', low:'#4B7A4E', mid:'#B2812A', high:'#B23B2E',
   lineSoft:'#c9c0a7', cream:'#F7F2E7', dim:'#c8b190'
 };
+// The limits 34 and 67 also stand in tierOf() and in generateInsights(). Change them in all three.
 function pdfTierColor(score){
   if(score < 34) return PDF_COLORS.low;
   if(score < 67) return PDF_COLORS.mid;
@@ -4041,6 +4057,8 @@ function pdfFilename(){
   return `readiness-risk-check_${base}_${datePart}.pdf`;
 }
 
+// jsPDF has no flowing text: y is how far down the page we are, everything drawn moves it, and ensureSpace() starts a
+// new page when the next piece doesn't fit. generateComparePDF() works the same way with its own copy of the helpers.
 function generatePDF(){
   if(typeof window.jspdf === 'undefined'){
     alert("The PDF library hasn't finished loading (needs an internet connection). Try again in a moment, or use the Print button instead.");
@@ -4464,6 +4482,8 @@ function generateComparePDF(before, after){
    embedded above), and/or use the just-completed live session,
    to show change over time between two assessments.
 ========================================================= */
+// Reads a report made by this tool, in the browser. It looks for the hidden data line that generatePDF() writes, and
+// treats what it finds as untrusted: anyone can make a PDF, so only numbers from 0 to 100 are kept.
 async function parseUeraPdf(file){
   if(typeof window.pdfjsLib === 'undefined'){
     return {ok:false, error:"The PDF reader hasn't finished loading (needs an internet connection). Wait a moment and try again."};
@@ -4509,6 +4529,7 @@ async function parseUeraPdf(file){
   return {ok:true, data};
 }
 
+// The answers given on this page, in the same shape as the data hidden in a PDF, so both can be compared.
 function getLiveAssessmentData(){
   if(!state.answers || state.answers.some(a=>a.some(v=>v===null))) return null;
   const scores = {};
@@ -4520,6 +4541,7 @@ function getLiveAssessmentData(){
   };
 }
 
+// The same chart as radarSVG() with two shapes on it. Its frame is a copy: change the look in both.
 function comparisonRadarSVG(beforeData, afterData){
   const CATS = afterData.commonIds ? CATEGORIES.filter(c=>afterData.commonIds.includes(c.id)) : CATEGORIES;
   if(CATS.length < 3) return '';
@@ -4737,6 +4759,8 @@ function prefillFromLink(){
 /* =========================================================
    SCORING
 ========================================================= */
+// 0 (nothing to worry about) to 100. The average over the scored questions, each from 0 (first option) to 1 (last
+// real option). jcady.org/framework.html explains this to athletes, so keep the two in step.
 function categoryScore(ci){
   const qs = getQuestions(ci);
   const ans = state.answers[ci];
@@ -4752,12 +4776,14 @@ function categoryScore(ci){
   });
   return count ? Math.round((total/count)*100) : 0;
 }
+// The limits 34 and 67 also stand in pdfTierColor() and generateInsights().
 function tierOf(score){
   // color: fills, charts, borders. ink: small text. strong: fill behind white text.
   if(score < 34) return {label:'Low', color:'var(--low)', ink:'var(--low-ink)', strong:'var(--low-strong)', onDark:'#7DB381', bg:'var(--low-bg)'};
   if(score < 67) return {label:'Moderate', color:'var(--mid)', ink:'var(--mid-ink)', strong:'var(--mid-strong)', onDark:'#D8A84A', bg:'var(--mid-bg)'};
   return {label:'High', color:'var(--high)', ink:'var(--high-ink)', strong:'var(--high-strong)', onDark:'#E8745F', bg:'var(--high-bg)'};
 }
+// Every checkpoint counts the same, however many questions it has.
 function overallScore(){
   const scores = CATEGORIES.map((c,i)=>categoryScore(i));
   return Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
@@ -5619,6 +5645,7 @@ function attachEvents(){
       state.isFirstEvent = e.target.checked;
       render(false);
     });
+    // The number of questions depends on the choices on this screen, so the answers start empty from here.
     document.getElementById('startBtn').addEventListener('click', ()=>{
       initAnswers();
       state.lastScored = null;

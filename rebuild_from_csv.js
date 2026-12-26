@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Rebuilds ultra-event-readiness-check.html from questions-and-learning-links.csv.
+ * Rebuilds index.html (the whole tool) from questions-and-learning-links.csv, as read by csv_to_json.py.
  *
  * Usage: node rebuild_from_csv.js <source.html> <parsed.json> <output.html>
  *
@@ -37,10 +37,13 @@ function plainScripts(src) {
   }
   return out;
 }
+// The tool's code is the FIRST script tag without attributes. Adding another one above it breaks this step.
 const inlineMatch = plainScripts(html)[0];
 if (!inlineMatch) { console.error('Could not find the inline script block.'); process.exit(1); }
 const js = inlineMatch[1];
 
+// The blocks are found by their first words and by the first "];" or "};" after them, then run to get the data.
+// So nothing before them may repeat those words, and no question text may hold "];" or "};".
 const catStart = js.indexOf('const CATEGORIES');
 const catEnd = js.indexOf('];', catStart) + 2;
 if (catStart < 0 || catEnd < 2) { console.error('Could not locate CATEGORIES block.'); process.exit(1); }
@@ -56,6 +59,8 @@ const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
 const EXTRA_KEYS = ['firstUltraExtra', 'firstHikeExtra', 'firstMountaineeringExtra', 'firstSkimoExtra'];
 const warnings = [];
 
+// A missing part is only a warning: the page keeps the old text there. Read the warnings after renaming a category
+// or a variant in the CSV, because the build still passes.
 function requireBucket(catId, variant) {
   const v = parsed[catId] && parsed[catId][variant];
   if (!v) {
