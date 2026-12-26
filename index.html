@@ -5049,11 +5049,15 @@ function skylineSVG(catScores){
   const n = catScores.length;
   const w = 900, h = 220, baseY = 190, gap = w/n;
   const maxPeak = 140;
+  // Every height on this chart comes from here, so the threshold line sits where a score of 34 (tierOf) peaks.
+  // The line's name is a key under the chart: next to the line, it ran into the last checkpoints' scores.
+  const peakOf = score => 26 + (score/100)*maxPeak;
+  const modY = baseY - peakOf(34);
   let bars = '';
   let labels = '';
   catScores.forEach((cs,i)=>{
     const x = i*gap + gap/2;
-    const peakH = 26 + (cs.score/100)*maxPeak;
+    const peakH = peakOf(cs.score);
     const tier = tierOf(cs.score);
     const halfW = gap*0.34;
     bars += `<polygon points="${x-halfW},${baseY} ${x},${baseY-peakH} ${x+halfW},${baseY}" fill="${tier.color}" opacity="0.85"/>`;
@@ -5063,8 +5067,9 @@ function skylineSVG(catScores){
   const skyDesc = 'Risk score out of 100 for each checkpoint: ' + catScores.map(cs=>cs.short+' '+cs.score).join(', ') + '.';
   return `
   <svg viewBox="0 0 ${w} ${h+20}" role="img" aria-label="${escapeHtml(skyDesc)}">
-    <line x1="0" y1="${baseY-67}" x2="${w}" y2="${baseY-67}" stroke="var(--line-soft)" stroke-width="1" stroke-dasharray="4 4"/>
-    <text x="${w-4}" y="${baseY-72}" text-anchor="end" font-size="10" fill="var(--chart-label)" font-family="IBM Plex Mono">MODERATE THRESHOLD</text>
+    <line x1="0" y1="${modY}" x2="${w}" y2="${modY}" stroke="var(--line-soft)" stroke-width="1" stroke-dasharray="4 4"/>
+    <line x1="${w-158}" y1="${h+12}" x2="${w-126}" y2="${h+12}" stroke="var(--chart-label)" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="${w-4}" y="${h+16}" text-anchor="end" font-size="10" fill="var(--chart-label)" font-family="IBM Plex Mono">MODERATE THRESHOLD</text>
     <line x1="0" y1="${baseY}" x2="${w}" y2="${baseY}" stroke="var(--line)" stroke-width="1.5"/>
     ${bars}
     ${labels}

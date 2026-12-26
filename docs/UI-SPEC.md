@@ -26,7 +26,7 @@ Describes the UI as built in `index.html`, `theme.css` and `theme.js`. Where thi
 
 ## Visual language
 - Default "paper" (light) theme, plus a dark theme (below): `--paper #DEDACB` page, `--paper-2 #F1EEE1` panels, `--ink #232922` text, `--pine #1B2A1F` dark header and footer, `--accent #CB5A28` for actions.
-- Risk tiers use green, amber and red, with tier **labels** (Low, Moderate, High) so color is never the only signal. Tier cut points are 34 and 67 on a 0 to 100 scale.
+- Risk tiers use green, amber and red, with tier **labels** (Low, Moderate, High) so color is never the only signal. Tier cut points are 34 and 67 on a 0 to 100 scale. The dashed line on the risk skyline is at 34, and its name is in a key under the chart.
 - Type: Big Shoulders Display (headings, uppercase), Source Serif 4 (body), IBM Plex Mono (labels, data, buttons).
 - Corners: buttons are pills (fully rounded) and answer boxes have 12px corners, like the Tribal Knowledge app. The start page form (inputs, phase box, event-type and first-event boxes) and the framework callout also use rounded corners (12-14px). Cards and panels on the stepper and results are still square (2px).
 - Signature elements: topographic contour texture on dark headers, waypoint ring icon for categories and steps, the JCady cairn mark on the start page and tab icon.
@@ -72,6 +72,5 @@ Colour contrast, measured with the WCAG formula on the token values (AA needs 4.
 Still open:
 - **Not tested with a real screen reader** (VoiceOver, TalkBack, NVDA). Everything above was checked with scripted keyboard tests and by reading the markup.
 - **Option card borders:** the border between answer cards uses `--line-soft`, which is below 3:1 against the page in both themes. The radio button and selected-state tint carry the meaning, but the card edge itself is faint.
-- **Risk skyline label overlap:** the "Moderate threshold" label can sit on top of a score number when a checkpoint scores near 25.
 - Compare screen and PDF upload flow were not re-audited for keyboard use.
 - Contrast was measured on tokens, not on every rendered screen.
