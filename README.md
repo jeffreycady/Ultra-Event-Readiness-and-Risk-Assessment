@@ -4,6 +4,7 @@ A free readiness and risk assessment for ultramarathons, mountaineering, ski mou
 
 **Live tool:** https://uera.jcady.org
 **How it's scored, and the sources:** https://www.jcady.org/framework.html
+**How to use it, for runners and coaches:** https://www.jcady.org/guide.html
 **Built by:** [Jeff Cady](https://jcady.org), UESCA Certified Ultrarunning Coach
 **How it all fits together:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
