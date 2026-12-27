@@ -342,6 +342,13 @@
     .compare-uploads{grid-template-columns:1fr;}
   }
 
+  .serious-box{background:#FBEAE3;color:#232922;border:2px solid #B23B2E;border-radius:var(--radius-md);padding:18px 20px;margin:22px 0 26px;max-width:640px;}
+  .serious-box h2{font-size:24px;color:#8F2A1F;margin-bottom:4px;}
+  .serious-box p{font-size:15.5px;margin:0;}
+  .serious-box ul{list-style:none;margin:14px 0;padding:0;}
+  .serious-box li{border-top:1px solid #E0B9AE;padding:12px 0;}
+  .serious-box .asked{font-size:14px;color:#565f4e;margin-bottom:4px;}
+  .serious-box .step{font-weight:600;margin-top:6px;}
   .priority-list{display:flex;flex-direction:column;gap:18px;margin-bottom:56px;}
   .priority-card{
     border-left:4px solid var(--accent);
@@ -1416,7 +1423,11 @@ const CATEGORIES = [
             "Comfortable with the basics",
             "Own it, but haven't really practiced",
             "No real competency with this gear"
-          ]
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Take an avalanche course and practice with this gear before you go into avalanche terrain."
         },
         {
           "q": "Have you practiced a full companion-rescue search (transceiver, probe, shovel) with your partner this season, including under time pressure?",
@@ -1988,7 +1999,11 @@ const CATEGORIES = [
             "Some training, but rusty on the gear",
             "Own the gear, but no formal training",
             "No avalanche training, and route may cross avalanche terrain"
-          ]
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Take an avalanche course and practice with the gear before you go into avalanche terrain."
         },
         {
           "q": "Do you have a competent partner or team with matching skills and experience for roped or technical sections?",
@@ -2356,7 +2371,12 @@ const CATEGORIES = [
             "Yes, well-managed and cleared by a doctor for this event",
             "Yes, and I haven't discussed this event with a doctor",
             "Yes, and it's a known risk factor I haven't addressed"
-          ]
+          ],
+          "serious": [
+            2,
+            3
+          ],
+          "seriousStep": "Talk to a doctor about your plans before you go, and before you add training."
         },
         {
           "q": "Have you had any injury or pain issues in the past 6 months, and are they fully resolved?",
@@ -2365,7 +2385,11 @@ const CATEGORIES = [
             "Had an issue, but it's fully resolved now",
             "Ongoing issue, partially resolved or being managed",
             "Current, unresolved injury or pain"
-          ]
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Have a doctor or physical therapist look at it before you add training or start the event."
         },
         {
           "q": "Do you take medications or have allergies that need special consideration out on the trail (e.g. exercise-induced asthma, anaphylaxis)?",
@@ -2374,7 +2398,12 @@ const CATEGORIES = [
             "Yes, and I carry what I need, and anyone with me knows how to help",
             "Yes, but I haven't planned for it during the event",
             "Yes, and I don't have my medication with me during the event"
-          ]
+          ],
+          "serious": [
+            2,
+            3
+          ],
+          "seriousStep": "Ask your doctor or pharmacist how to manage it out there, and pack what you need before you go."
         },
         {
           "q": "Going into this event, do any of these apply to you: a recent illness or fever, being dehydrated at the start, or a plan to start faster than you can sustain?",
@@ -2383,7 +2412,11 @@ const CATEGORIES = [
             "One or more apply, and I've planned for them (pacing, hydration, cooling, or adjusting the start)",
             "One or more apply, and I haven't planned for them",
             "Not sure / haven't considered it"
-          ]
+          ],
+          "serious": [
+            2
+          ],
+          "seriousStep": "If you've been sick or had a fever, check with a doctor before you start. Then write down your plan for fluids and pace."
         },
         {
           "q": "Have you had a serious heat illness, hyponatremia, hypernatremia, rhabdomyolysis, or similar medical event during a long effort before?",
@@ -2391,7 +2424,11 @@ const CATEGORIES = [
             "No",
             "Yes, and I've changed my approach (pacing, cooling, acclimatization, warning signs)",
             "Yes, but I haven't changed my approach"
-          ]
+          ],
+          "serious": [
+            2
+          ],
+          "seriousStep": "Talk to a doctor about what happened last time, and what to change, before you go."
         },
         {
           "q": "Have you ever had high-altitude pulmonary edema (HAPE), cerebral edema (HACE), or severe acute mountain sickness?",
@@ -2403,7 +2440,11 @@ const CATEGORIES = [
             "Yes — HAPE, HACE, or severe altitude illness, and I haven't addressed it for this event",
             "Not applicable — this stays below about 8,000 ft (2,500 m)"
           ],
-          "naIndex": 5
+          "naIndex": 5,
+          "serious": [
+            4
+          ],
+          "seriousStep": "Talk to a doctor who knows altitude illness before you go."
         },
         {
           "q": "Have you decided in advance that signs of altitude illness mean dropping to lower elevation or out of the event, and who makes that call (you, your crew or pacer, or race medical)?",
@@ -2425,7 +2466,12 @@ const CATEGORIES = [
             "Yes, well-managed and cleared by a doctor for this event",
             "Yes, and I haven't discussed this event with a doctor",
             "Yes, and it's a known risk factor I haven't addressed"
-          ]
+          ],
+          "serious": [
+            2,
+            3
+          ],
+          "seriousStep": "Talk to a doctor about your plans before you go, and before you add training."
         },
         {
           "q": "Have you had any injury or pain issues in the past 6 months, and are they fully resolved?",
@@ -2434,7 +2480,11 @@ const CATEGORIES = [
             "Had an issue, but it's fully resolved now",
             "Ongoing issue, partially resolved or being managed",
             "Current, unresolved injury or pain"
-          ]
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Have a doctor or physical therapist look at it before you add training or start the event."
         },
         {
           "q": "Do you take medications or have allergies that need special consideration out on the trail (e.g. exercise-induced asthma, anaphylaxis)?",
@@ -2443,7 +2493,12 @@ const CATEGORIES = [
             "Yes, and I carry what I need, and anyone with me knows how to help",
             "Yes, but I haven't planned for it during the event",
             "Yes, and I don't have my medication with me during the event"
-          ]
+          ],
+          "serious": [
+            2,
+            3
+          ],
+          "seriousStep": "Ask your doctor or pharmacist how to manage it out there, and pack what you need before you go."
         },
         {
           "q": "Going into this event, do any of these apply to you: a recent illness or fever, being dehydrated at the start, or a plan to start faster than you can sustain?",
@@ -2452,7 +2507,11 @@ const CATEGORIES = [
             "One or more apply, and I've planned for them (pacing, hydration, cooling, or adjusting the start)",
             "One or more apply, and I haven't planned for them",
             "Not sure / haven't considered it"
-          ]
+          ],
+          "serious": [
+            2
+          ],
+          "seriousStep": "If you've been sick or had a fever, check with a doctor before you start. Then write down your plan for fluids and pace."
         },
         {
           "q": "Have you had a serious heat illness, hyponatremia, hypernatremia, rhabdomyolysis, or similar medical event during a long effort before?",
@@ -2460,7 +2519,11 @@ const CATEGORIES = [
             "No",
             "Yes, and I've changed my approach (pacing, cooling, acclimatization, warning signs)",
             "Yes, but I haven't changed my approach"
-          ]
+          ],
+          "serious": [
+            2
+          ],
+          "seriousStep": "Talk to a doctor about what happened last time, and what to change, before you go."
         },
         {
           "q": "Have you ever had high-altitude pulmonary edema (HAPE), cerebral edema (HACE), or severe acute mountain sickness?",
@@ -2472,7 +2535,11 @@ const CATEGORIES = [
             "Yes — HAPE, HACE, or severe altitude illness, and I haven't addressed it for this trip",
             "Not applicable — this stays below about 8,000 ft (2,500 m)"
           ],
-          "naIndex": 5
+          "naIndex": 5,
+          "serious": [
+            4
+          ],
+          "seriousStep": "Talk to a doctor who knows altitude illness before you go."
         },
         {
           "q": "Have you and your hiking partners agreed in advance that signs of altitude illness mean descending, and who makes that call?",
@@ -2505,7 +2572,12 @@ const CATEGORIES = [
             "Yes, well-managed and cleared by a doctor for this event",
             "Yes, and I haven't discussed this event with a doctor",
             "Yes, and it's a known risk factor I haven't addressed"
-          ]
+          ],
+          "serious": [
+            2,
+            3
+          ],
+          "seriousStep": "Talk to a doctor about your plans before you go, and before you add training."
         },
         {
           "q": "Have you had any injury or pain issues in the past 6 months, and are they fully resolved?",
@@ -2514,7 +2586,11 @@ const CATEGORIES = [
             "Had an issue, but it's fully resolved now",
             "Ongoing issue, partially resolved or being managed",
             "Current, unresolved injury or pain"
-          ]
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Have a doctor or physical therapist look at it before you add training or start the event."
         },
         {
           "q": "Do you take medications or have allergies that need special consideration out on the trail (e.g. exercise-induced asthma, anaphylaxis)?",
@@ -2523,7 +2599,12 @@ const CATEGORIES = [
             "Yes, and I carry what I need, and anyone with me knows how to help",
             "Yes, but I haven't planned for it during the event",
             "Yes, and I don't have my medication with me during the event"
-          ]
+          ],
+          "serious": [
+            2,
+            3
+          ],
+          "seriousStep": "Ask your doctor or pharmacist how to manage it out there, and pack what you need before you go."
         },
         {
           "q": "Going into this event, do any of these apply to you: a recent illness or fever, being dehydrated at the start, or a plan to start faster than you can sustain?",
@@ -2532,7 +2613,11 @@ const CATEGORIES = [
             "One or more apply, and I've planned for them (pacing, hydration, cooling, or adjusting the start)",
             "One or more apply, and I haven't planned for them",
             "Not sure / haven't considered it"
-          ]
+          ],
+          "serious": [
+            2
+          ],
+          "seriousStep": "If you've been sick or had a fever, check with a doctor before you start. Then write down your plan for fluids and pace."
         },
         {
           "q": "Have you had a serious heat illness, hyponatremia, hypernatremia, rhabdomyolysis, or similar medical event during a long effort before?",
@@ -2540,7 +2625,11 @@ const CATEGORIES = [
             "No",
             "Yes, and I've changed my approach (pacing, cooling, acclimatization, warning signs)",
             "Yes, but I haven't changed my approach"
-          ]
+          ],
+          "serious": [
+            2
+          ],
+          "seriousStep": "Talk to a doctor about what happened last time, and what to change, before you go."
         },
         {
           "q": "Have you ever had high-altitude pulmonary edema (HAPE), cerebral edema (HACE), or severe acute mountain sickness?",
@@ -2550,7 +2639,11 @@ const CATEGORIES = [
             "Mild altitude sickness in the past (headache, nausea), and I know how I responded",
             "Yes — HAPE, HACE, or severe altitude illness, and I've worked out a plan with a doctor",
             "Yes — HAPE, HACE, or severe altitude illness, and I haven't addressed it for this trip"
-          ]
+          ],
+          "serious": [
+            4
+          ],
+          "seriousStep": "Talk to a doctor who knows altitude illness before you go."
         },
         {
           "q": "Have you and your team agreed in advance that signs of altitude illness mean descending, and who makes that call?",
@@ -2579,7 +2672,12 @@ const CATEGORIES = [
             "Yes, well-managed and cleared by a doctor for this event",
             "Yes, and I haven't discussed this event with a doctor",
             "Yes, and it's a known risk factor I haven't addressed"
-          ]
+          ],
+          "serious": [
+            2,
+            3
+          ],
+          "seriousStep": "Talk to a doctor about your plans before you go, and before you add training."
         },
         {
           "q": "Have you had any injury or pain issues in the past 6 months, and are they fully resolved?",
@@ -2588,7 +2686,11 @@ const CATEGORIES = [
             "Had an issue, but it's fully resolved now",
             "Ongoing issue, partially resolved or being managed",
             "Current, unresolved injury or pain"
-          ]
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Have a doctor or physical therapist look at it before you add training or start the event."
         },
         {
           "q": "Do you take medications or have allergies that need special consideration out on the trail (e.g. exercise-induced asthma, anaphylaxis)?",
@@ -2597,7 +2699,12 @@ const CATEGORIES = [
             "Yes, and I carry what I need, and anyone with me knows how to help",
             "Yes, but I haven't planned for it during the event",
             "Yes, and I don't have my medication with me during the event"
-          ]
+          ],
+          "serious": [
+            2,
+            3
+          ],
+          "seriousStep": "Ask your doctor or pharmacist how to manage it out there, and pack what you need before you go."
         },
         {
           "q": "Going into this event, do any of these apply to you: a recent illness or fever, being dehydrated at the start, or a plan to start faster than you can sustain?",
@@ -2606,7 +2713,11 @@ const CATEGORIES = [
             "One or more apply, and I've planned for them (pacing, hydration, cooling, or adjusting the start)",
             "One or more apply, and I haven't planned for them",
             "Not sure / haven't considered it"
-          ]
+          ],
+          "serious": [
+            2
+          ],
+          "seriousStep": "If you've been sick or had a fever, check with a doctor before you start. Then write down your plan for fluids and pace."
         },
         {
           "q": "Have you had a serious heat illness, hyponatremia, hypernatremia, rhabdomyolysis, or similar medical event during a long effort before?",
@@ -2614,7 +2725,11 @@ const CATEGORIES = [
             "No",
             "Yes, and I've changed my approach (pacing, cooling, acclimatization, warning signs)",
             "Yes, but I haven't changed my approach"
-          ]
+          ],
+          "serious": [
+            2
+          ],
+          "seriousStep": "Talk to a doctor about what happened last time, and what to change, before you go."
         },
         {
           "q": "Have you ever had high-altitude pulmonary edema (HAPE), cerebral edema (HACE), or severe acute mountain sickness?",
@@ -2626,7 +2741,11 @@ const CATEGORIES = [
             "Yes — HAPE, HACE, or severe altitude illness, and I haven't addressed it for this event",
             "Not applicable — this stays below about 8,000 ft (2,500 m)"
           ],
-          "naIndex": 5
+          "naIndex": 5,
+          "serious": [
+            4
+          ],
+          "seriousStep": "Talk to a doctor who knows altitude illness before you go."
         },
         {
           "q": "Have you decided in advance that signs of altitude illness mean dropping to lower elevation or out of the event, and who makes that call (you, your crew or pacer, or race medical)?",
@@ -2840,7 +2959,11 @@ const CATEGORIES = [
             "No",
             "Not applicable — organized event with registration, bib tracking, and check-ins already in place"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "serious": [
+            3
+          ],
+          "seriousStep": "Give someone your route, and the time to call for help if they haven't heard from you."
         },
         {
           "q": "Do you know where to find medical help — on-course aid stations and EMS, plus the nearest hospital or urgent care off-course — and the event's emergency contact number, if any?",
@@ -2907,7 +3030,11 @@ const CATEGORIES = [
             "Yes, in general terms",
             "No, but I plan to",
             "No"
-          ]
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Give someone your route, and the time to call for help if they haven't heard from you."
         },
         {
           "q": "Do you know where to find help along your route — ranger stations or land-management offices, the trailheads and road crossings you could evacuate from, and the nearest hospital — and have the emergency numbers saved?",
@@ -2972,7 +3099,11 @@ const CATEGORIES = [
             "Yes, in general terms",
             "No, but I plan to",
             "No"
-          ]
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Give someone your route, and the time to call for help if they haven't heard from you."
         },
         {
           "q": "Do you know where to find help near your objective — whether rangers or a patrol cover the route, the nearest ranger station and trailhead, local search and rescue, and the nearest hospital — and have the emergency numbers saved?",
@@ -3039,7 +3170,11 @@ const CATEGORIES = [
             "No",
             "Not applicable — organized event with registration, bib tracking, and check-ins already in place"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "serious": [
+            3
+          ],
+          "seriousStep": "Give someone your route, and the time to call for help if they haven't heard from you."
         },
         {
           "q": "Do you know where to find medical help — on-course aid stations and EMS, plus the nearest hospital or urgent care off-course — and the event's emergency contact number, if any?",
@@ -4123,8 +4258,10 @@ function generatePDF(){
   const overall = overallScore();
   const overallColor = pdfTierColor(overall);
   const overallTierLabel = overall<34?'Low':overall<67?'Moderate':'High';
-  const needsWork = sorted.filter(c=>c.score>=34);
-  const onTrack = sorted.filter(c=>c.score<34);
+  const serious = seriousAnswers();
+  const flagged = new Set(serious.map(s=>s.id));
+  const needsWork = sorted.filter(c=>flagged.has(c.id)).concat(sorted.filter(c=>c.score>=34 && !flagged.has(c.id)));
+  const onTrack = sorted.filter(c=>c.score<34 && !flagged.has(c.id));
   const phaseLabel = phaseCopy(state.phase).short;
   const dText = daysUntilText(state.eventDate);
   const dateStr = state.eventDate ? new Date(state.eventDate+'T00:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) : '';
@@ -4174,6 +4311,32 @@ function generatePDF(){
 
   y = 118 + hb + 30;
 
+  // ---- serious answers ----
+  if(serious.length){
+    doc.setFillColor(PDF_COLORS.high);
+    doc.rect(margin, y-14, contentW, 24, 'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor('#FFFFFF');
+    doc.text(seriousTitle(serious.length), margin+12, y+3); y += 28;
+    const para = (text, style, color)=>{
+      doc.setFont('helvetica',style); doc.setFontSize(9.5);
+      doc.splitTextToSize(text, contentW-24).forEach(l=>{
+        ensureSpace(12);
+        doc.setFont('helvetica',style); doc.setFontSize(9.5); doc.setTextColor(color);
+        doc.text(l, margin+12, y); y += 12;
+      });
+    };
+    para(SERIOUS_INTRO, 'normal', PDF_COLORS.ink); y += 6;
+    serious.forEach(s=>{
+      ensureSpace(48);
+      para(s.q, 'normal', PDF_COLORS.inkSoft);
+      para('You answered: ' + s.answer, 'normal', PDF_COLORS.ink);
+      para(s.step, 'bold', PDF_COLORS.high);
+      y += 8;
+    });
+    para(SERIOUS_OUTRO, 'normal', PDF_COLORS.ink);
+    y += 18;
+  }
+
   // ---- full breakdown ----
   sectionHeader('Full Breakdown', 'All ten checkpoints, ranked by risk.');
   const barX = margin + 190, barW = contentW - 190 - 44;
@@ -4193,18 +4356,18 @@ function generatePDF(){
 
   // ---- remediation plan ----
   sectionHeader('Remediation Plan', needsWork.length
-    ? 'Every checkpoint scoring Moderate or High, with concrete next steps.'
+    ? 'Every checkpoint scoring Moderate or High, with concrete next steps.' + (serious.length ? ' A checkpoint with a serious answer comes first, whatever it scored.' : '')
     : 'Nothing scored Moderate or High risk \u2014 see On Track below.');
 
   needsWork.forEach(c=>{
-    const tColor = pdfTierColor(c.score);
+    const tColor = flagged.has(c.id) ? PDF_COLORS.high : pdfTierColor(c.score);
     ensureSpace(46);
     doc.setFillColor(tColor);
     doc.rect(margin, y-10, 3, 16, 'F');
     doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(PDF_COLORS.ink);
     doc.text(c.name, margin+12, y);
     doc.setFont('courier','normal'); doc.setFontSize(8.5); doc.setTextColor(tColor);
-    doc.text(`${c.score}/100`, pageW-margin, y, {align:'right'});
+    doc.text(`${c.score}/100${flagged.has(c.id) ? ', serious answer' : ''}`, pageW-margin, y, {align:'right'});
     y += 15;
 
     doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(PDF_COLORS.inkSoft);
@@ -4349,7 +4512,7 @@ function generatePDF(){
   const embedPayload = JSON.stringify({
     t:'uera_v1', qv:QUESTIONNAIRE_VERSION, et:state.eventType,
     event:state.eventName||'', date:state.eventDate||'', phase:state.phase,
-    overall, scores:scoresById
+    overall, scores:scoresById, sa:[...flagged]
   });
   doc.setPage(totalPages);
   doc.setFont('courier','normal'); doc.setFontSize(1); doc.setTextColor(255,255,255);
@@ -4456,7 +4619,7 @@ function generateComparePDF(before, after){
 
   // ---- still needs focus ----
   sectionHeader('Still Needs Focus', stillWeak.length
-    ? 'Scoring Moderate or High in the latest assessment.'
+    ? 'Scoring Moderate or High in the latest assessment, or holding a serious answer.'
     : 'Nothing scored Moderate or High this time.');
   stillWeak.forEach(d=>{
     ensureSpace(19);
@@ -4566,7 +4729,7 @@ function getLiveAssessmentData(){
   return {
     t:'uera_v1', qv:QUESTIONNAIRE_VERSION, et:state.eventType,
     event:state.eventName||'', date:state.eventDate||'', phase:state.phase,
-    overall:overallScore(), scores
+    overall:overallScore(), scores, sa:[...new Set(seriousAnswers().map(s=>s.id))]
   };
 }
 
@@ -4668,6 +4831,9 @@ function harmonizeForCompare(before, after){
 
 function generateInsights(beforeData, afterData){
   const insights = [];
+  // Checkpoints whose latest report holds a serious answer. Reports from before this existed carry none.
+  const flagged = CATEGORIES.filter(c=> Array.isArray(afterData.sa) && afterData.sa.includes(c.id));
+  if(flagged.length) insights.push(`Deal with this first: your latest answers include a serious one under ${flagged.map(c=>c.name).join(', ')}. It matters more than any score here.`);
   const overallDelta = afterData.overall - beforeData.overall;
   if(Math.abs(overallDelta) < 5){
     insights.push(`Your overall risk score is about the same as last time (${beforeData.overall} \u2192 ${afterData.overall}).`);
@@ -4694,7 +4860,7 @@ function generateInsights(beforeData, afterData){
     insights.push(`Worth watching: ${mostRegressed.name} got worse, from ${mostRegressed.before} to ${mostRegressed.after}.`);
   }
 
-  const resolved = deltas.filter(d=> d.before>=34 && d.after<34).map(d=>d.name);
+  const resolved = deltas.filter(d=> d.before>=34 && d.after<34 && !flagged.some(c=>c.id===d.id)).map(d=>d.name);
   if(resolved.length){
     insights.push(`Fully resolved since last time: ${resolved.join(', ')}.`);
   }
@@ -4703,7 +4869,7 @@ function generateInsights(beforeData, afterData){
     insights.push(`New since last time: ${newConcerns.join(', ')} now needs attention.`);
   }
 
-  const stillWeak = deltas.filter(d=> d.after>=34).sort((a,b)=>b.after-a.after);
+  const stillWeak = deltas.filter(d=> d.after>=34 || flagged.some(c=>c.id===d.id)).sort((a,b)=>b.after-a.after);
   (afterData.compatNotes||[]).forEach(n=> insights.push('Note: '+n));
   return { insights, deltas: sorted, stillWeak };
 }
@@ -5135,6 +5301,35 @@ function overallScore(){
   const scores = CATEGORIES.map((c,i)=>categoryScore(i));
   return Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
 }
+// Answers that matter more than any score, such as a health condition no doctor has cleared. The CSV marks them.
+// They change no score: they show in a red box above it, and keep their checkpoint off the "On track" list.
+function seriousAnswers(){
+  const out = [];
+  CATEGORIES.forEach((c,ci)=> getQuestions(ci).forEach((q,qi)=>{
+    const idx = state.answers[ci][qi];
+    if(q.serious && q.serious.includes(idx)) out.push({id:c.id, name:c.name, q:q.q, answer:q.opts[idx], step:q.seriousStep});
+  }));
+  return out;
+}
+const SERIOUS_INTRO = 'Your answers include something that matters more than the score below.';
+const SERIOUS_OUTRO = "UERA can't tell you whether it's safe to take part, and a low score doesn't change this.";
+function seriousTitle(n){ return n > 1 ? 'Deal with these first' : 'Deal with this first'; }
+function seriousHTML(list){
+  if(!list.length) return '';
+  return `
+      <div class="serious-box" role="region" aria-labelledby="seriousTitle">
+        <h2 id="seriousTitle">${seriousTitle(list.length)}</h2>
+        <p>${SERIOUS_INTRO}</p>
+        <ul>${list.map(s=>`
+          <li>
+            <p class="asked">${escapeHtml(s.q)}</p>
+            <p>You answered: ${escapeHtml(s.answer)}</p>
+            <p class="step">${escapeHtml(s.step)}</p>
+          </li>`).join('')}
+        </ul>
+        <p>${SERIOUS_OUTRO}</p>
+      </div>`;
+}
 function allAnswered(ci){
   return state.answers[ci].every(v=>v!==null);
 }
@@ -5507,14 +5702,16 @@ function renderResults(){
   const sorted = [...catScores].sort((a,b)=>b.score-a.score);
   const overall = overallScore();
   const tier = tierOf(overall);
-  const needsWork = sorted.filter(c=>c.score>=34);
-  const onTrack = sorted.filter(c=>c.score<34);
+  const serious = seriousAnswers();
+  const flagged = new Set(serious.map(s=>s.id));
+  const needsWork = sorted.filter(c=>flagged.has(c.id)).concat(sorted.filter(c=>c.score>=34 && !flagged.has(c.id)));
+  const onTrack = sorted.filter(c=>c.score<34 && !flagged.has(c.id));
   const dateStr = state.eventDate ? new Date(state.eventDate+'T00:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) : '';
   const dText = daysUntilText(state.eventDate);
   const phaseLabel = phaseCopy(state.phase).short;
   const featuredCoach = getFeaturedCoach();
 
-  const coachIntro = overall>=34
+  const coachIntro = overall>=34 || serious.length
     ? `You flagged some real gaps above. A coach can help you triage what's actually fixable in the time you have left, and what to just plan around.`
     : `Prep is solid — a coach can still help sharpen pacing, race execution, and the last few percent.`;
 
@@ -5525,6 +5722,7 @@ function renderResults(){
       <h1 style="font-size:clamp(28px,5vw,42px);color:#F7F2E7;">
         ${state.eventName ? escapeHtml(state.eventName) : 'Your Event'}${dateStr ? ' · '+dateStr : ''}
       </h1>
+${seriousHTML(serious)}
       <div class="score-block">
         <div class="score-num" style="color:${tier.onDark}">${overall}</div>
         <div class="score-suffix">/ 100 overall risk</div>
@@ -5553,13 +5751,13 @@ function renderResults(){
       </div>
 
       <h2 class="section-title">Remediation plan</h2>
-      <p class="section-sub">${needsWork.length ? `Every checkpoint scoring Moderate or High, ranked by risk, with concrete next steps. Check items off as you close them out.` : `Nothing scored Moderate or High risk — see the on-track summary below.`}</p>
+      <p class="section-sub">${needsWork.length ? `Every checkpoint scoring Moderate or High, ranked by risk, with concrete next steps.${serious.length ? ' A checkpoint with a serious answer comes first, whatever it scored.' : ''} Check items off as you close them out.` : `Nothing scored Moderate or High risk — see the on-track summary below.`}</p>
       <div class="priority-list">
         ${needsWork.map((c,idx)=>{
           const t = tierOf(c.score);
           return `
-          <div class="priority-card" style="border-left-color:${t.color}">
-            <h3>${escapeHtml(c.name)} <span class="tier-tag" style="background:${t.bg};color:${t.ink}">${c.score}/100 · ${t.label}</span><button type="button" class="info-btn" data-cat-id="${c.id}" aria-label="Learn more about ${escapeHtml(c.name)}">i</button></h3>
+          <div class="priority-card" style="border-left-color:${flagged.has(c.id) ? 'var(--high)' : t.color}">
+            <h3>${escapeHtml(c.name)} <span class="tier-tag" style="background:${t.bg};color:${t.ink}">${c.score}/100 · ${t.label}</span>${flagged.has(c.id) ? '<span class="tier-tag" style="background:var(--high-bg);color:var(--high-ink)">Serious answer</span>' : ''}<button type="button" class="info-btn" data-cat-id="${c.id}" aria-label="Learn more about ${escapeHtml(c.name)}">i</button></h3>
             <p>${escapeHtml(c.remediation.summary)}</p>
             <ul class="checklist">
               ${c.remediation.actions.map((a,ai)=>`
@@ -5689,7 +5887,7 @@ function renderComparisonResults(before, after){
 
   <h2 class="section-title">Still needs focus</h2>
   ${stillWeak.length ? `
-    <p class="section-sub">Scoring Moderate or High in your latest assessment, regardless of whether they've improved.</p>
+    <p class="section-sub">Scoring Moderate or High in your latest assessment, or holding a serious answer, regardless of whether they've improved.</p>
     <div class="breakdown-list">
       ${stillWeak.map(d=>{
         const t = tierOf(d.after);

@@ -116,7 +116,7 @@ async function runBoundary(rawHtml, radioValue, checkBox, strategy) {
 }
 
 // Makes a real PDF and looks inside it. The scripts from the CDN are swapped for local copies, since tests run offline.
-async function runPdfSmokeTest(rawHtml, url, inspect) {
+async function runPdfSmokeTest(rawHtml, url, inspect, before) {
   const jsPdfSrc = fs.readFileSync(
     require.resolve('jspdf/dist/jspdf.umd.min.js'), 'utf8'
   );
@@ -154,11 +154,13 @@ async function runPdfSmokeTest(rawHtml, url, inspect) {
     doc.getElementById('nextBtn').click();
     await wait(6);
   }
+  if (before) { before(win); await wait(20); }
   if (inspect) inspect(doc);
   doc.getElementById('exportPdfBtn').click();
   await wait(90);
   if (!capturedBlob) return false;
   const buf = Buffer.from(await capturedBlob.arrayBuffer());
+  if (before) return buf.toString('latin1');
   return buf.slice(0, 5).toString() === '%PDF-' && buf.length > 1000;
 }
 
@@ -199,6 +201,66 @@ async function main() {
     check('PDF export produces a valid, non-trivial PDF', ok);
   } catch (e) {
     check('PDF export produces a valid, non-trivial PDF (threw: ' + e.message + ')', false);
+  }
+
+  console.log('Serious answer warning:');
+  try {
+    // The least each event type must warn about. If a trigger is lost from the CSV, or its answer no longer matches,
+    // these numbers fall and the build stops. Raise them when you add one.
+    const LEAST = {
+      ultra: { medical: 6, safety: 1 }, hike: { medical: 6, safety: 1 },
+      mountaineering: { medical: 6, safety: 1, training: 1 }, skimo: { medical: 6, safety: 1, gear: 1 }
+    };
+    for (const [type, least] of Object.entries(LEAST)) {
+      const { dom, jsErrors } = loadDom(rawHtml);
+      await wait(60);
+      const win = dom.window, doc = win.document;
+      // First-event questions are on, so theirs are covered too.
+      win.eval(`state.eventType=${JSON.stringify(type)}; state.isFirstEvent=true; state.phase='build';
+        state.answers=CATEGORIES.map((c,i)=>getQuestions(i).map(()=>0)); state.screen='results'; render(false);`);
+      const cleanOverall = win.eval('overallScore()');
+      check(`${type}: no warning when nothing serious was answered`, !doc.querySelector('.serious-box') && cleanOverall === 0);
+      const triggers = JSON.parse(win.eval(`JSON.stringify(CATEGORIES.flatMap((c,ci)=>getQuestions(ci).flatMap((q,qi)=>(q.serious||[]).map(o=>({ci,qi,o,id:c.id,name:c.name,q:q.q,answer:q.opts[o],step:q.seriousStep,na:q.naIndex})))))`));
+      const got = {};
+      triggers.forEach(t => { (got[t.id] = got[t.id] || new Set()).add(t.qi); });
+      check(`${type}: every question that must warn still does`, Object.entries(least).every(([id, n]) => got[id] && got[id].size >= n));
+      check(`${type}: each trigger is a real answer with a first step`, triggers.every(t => t.answer && t.step && t.o > 0 && t.o !== t.na));
+      let shown = true, offTrack = true, sameScore = true, cards = true;
+      for (const t of triggers) {
+        win.eval(`state.answers=CATEGORIES.map((c,i)=>getQuestions(i).map(()=>0)); state.answers[${t.ci}][${t.qi}]=${t.o}; render(false);`);
+        const box = doc.querySelector('.serious-box'), score = doc.querySelector('.score-num');
+        const says = !!box && [t.q, t.answer, t.step].every(x => box.textContent.includes(x));
+        if (!says || !(box.compareDocumentPosition(score) & win.Node.DOCUMENT_POSITION_FOLLOWING)) { shown = false; console.log('    not shown: ' + t.answer); }
+        const strip = doc.querySelector('.on-track-strip');
+        if (strip && strip.textContent.includes(t.name)) offTrack = false;
+        const first = doc.querySelector('.priority-card');
+        if (!first || !first.textContent.includes(t.name) || !first.textContent.includes('Serious answer')) cards = false;
+        // The scoring rule itself, worked out here: a warning must never change a score.
+        const expected = win.eval(`(()=>{ const qs=getQuestions(${t.ci}), q=qs[${t.qi}]; const max=q.naIndex!==undefined?q.naIndex-1:q.opts.length-1;
+          return Math.round(${t.o}/max/qs.filter(x=>!x.info).length*100); })()`);
+        if (win.eval(`categoryScore(${t.ci})`) !== expected) sameScore = false;
+      }
+      check(`${type}: each serious answer shows above the score, with what to do first`, shown);
+      check(`${type}: a checkpoint with a serious answer is never "On track"`, offTrack);
+      check(`${type}: that checkpoint comes first in the remediation plan`, cards);
+      check(`${type}: scores are the same as before`, sameScore);
+      check(`${type}: no JS errors (${jsErrors.join('; ')})`, !jsErrors.length);
+      if (type === 'ultra') {
+        const ins = win.eval(`(()=>{ const a=getLiveAssessmentData(); const old=Object.assign({},a); delete old.sa;
+          const g=(x,y)=>{ const h=harmonizeForCompare(x,y); return generateInsights(h.before,h.after); };
+          return JSON.stringify({now:g(old,a), then:g(a,old)}); })()`);
+        const { now, then } = JSON.parse(ins);
+        check('Compare names a serious answer in the latest report, and reads older reports without one',
+          now.insights[0].startsWith('Deal with this first') && now.stillWeak.length === 1 && !then.insights.some(i => i.startsWith('Deal with')));
+      }
+      win.close();
+    }
+    const pdfText = await runPdfSmokeTest(rawHtml, null, null, w => w.eval("state.answers[CATEGORIES.findIndex(c=>c.id==='medical')][0]=2; render(false);"));
+    check('The PDF carries the warning', !!pdfText && pdfText.includes('Deal with this first') && pdfText.includes('Talk to a doctor about your plans'));
+    const cleanPdf = await runPdfSmokeTest(rawHtml, null, null, () => {});
+    check('A PDF with nothing serious carries none', !!cleanPdf && !cleanPdf.includes('Deal with this first'));
+  } catch (e) {
+    check('Serious answer checks (threw: ' + e.message + ')', false);
   }
 
   console.log('Coach registry and partner branding:');

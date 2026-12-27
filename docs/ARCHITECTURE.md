@@ -14,6 +14,7 @@ How UERA is put together, as of the current `main` branch. Diagrams are Mermaid 
 - **Questions are data.** `CATEGORIES` in `index.html` holds ten categories, each with questions, options, remediation steps and learning links. It is generated from `questions-and-learning-links.csv`. Do not edit the generated block by hand.
 - **State is in memory.** A single `state` object tracks screen, step, event details, answers and comparison data. Answers are never written to `localStorage` or cookies. The only stored value is the light/dark choice.
 - **Scoring.** Each category score is the average of its answered questions, each scaled 0 to 1 by the chosen option's position, times 100. "N/A" answers count as 0 risk and informational-only questions are excluded. The overall score is the mean of the category scores. Tiers: below 34 Low, below 67 Moderate, otherwise High.
+- **Serious answers.** Some answers matter more than any score, such as a health condition no doctor has cleared. The CSV marks them in `Warning Answers (pipe-delimited)`, copied exactly from the options, with what to do first in `Warning First Step`. They show in a red box above the score and in the PDF, put their checkpoint first in the remediation plan and keep it off the "On track" list. Scores and tiers don't change. `csv_to_json.py` stops if a marked answer no longer matches an option, and `test_tool.js` stops if one goes missing.
 - **Theme.** `data-theme` on `<html>` switches CSS variables between light and dark. The choice is saved in `localStorage` (`uera-theme`) on the device and is the only thing the page ever stores. (The earlier statement that nothing is written to `localStorage` applies to answers, not the theme choice.)
 - **PDF.** Generated in the browser with jsPDF. A hidden data block (`UERA_DATA_V1`) is embedded on the last page so a later upload can read scores back reliably instead of parsing the rendered text.
 
@@ -108,7 +109,7 @@ sequenceDiagram
 ```mermaid
 classDiagram
   class Category { id; name; short; tagline; questions; remediationByEventType }
-  class Question { q; opts[]; naIndex?; info? }
+  class Question { q; opts[]; naIndex?; info?; serious[]?; seriousStep? }
   class Remediation { summary; actions[] }
   class Action { text; url }
   class State { screen; step; eventType; phase; isFirstEvent; answers; compare }
