@@ -10,7 +10,7 @@ How UERA is put together, as of the current `main` branch. Diagrams are Mermaid 
 5. **Co-brandable.** A licensed coach's name and logo can appear without changing scoring.
 
 ## How it's put together
-- **One page.** `index.html` holds the markup, styles, application code and the question data. Outside code and assets come from four places: jsPDF (CDN, version pinned with an integrity hash), pdf.js (CDN, version pinned, loaded as a module so it has no integrity hash), GoatCounter (visit counts) and Google Fonts. Shared styling comes from `theme.css` and `theme.js`.
+- **One page.** `index.html` holds the markup, styles, application code and the question data. Outside code and assets come from four places: jsPDF (CDN, version pinned with an integrity hash), pdf.js (CDN, version pinned, loaded as a module so it has no integrity hash), GoatCounter (visit counts) and Google Fonts. The race list comes from races.jcady.org, as data only. Shared styling comes from `theme.css` and `theme.js`.
 - **Questions are data.** `CATEGORIES` in `index.html` holds ten categories, each with questions, options, remediation steps and learning links. It is generated from `questions-and-learning-links.csv`. Do not edit the generated block by hand.
 - **State is in memory.** A single `state` object tracks screen, step, event details, answers and comparison data. Answers are never written to `localStorage` or cookies. The only stored value is the light/dark choice.
 - **Scoring.** Each category score is the average of its answered questions, each scaled 0 to 1 by the chosen option's position, times 100. "N/A" answers count as 0 risk and informational-only questions are excluded. The overall score is the mean of the category scores. Tiers: below 34 Low, below 67 Moderate, otherwise High.
@@ -29,11 +29,13 @@ flowchart LR
     PDFJS["pdf.js (CDN, version pinned)"]
   end
   FONTS["Google Fonts"]
+  RACES["races.jcady.org/list/uera.json (ultras, public facts)"]
   FORM["Formspree (feedback form, only on submit)"]
   FW["jcady.org/framework.html (sources)"]
   COUNT["GoatCounter (visit counts, no answers)"]
   HTML --> THEME
   HTML -- "fetch, same origin" --> PJ
+  HTML -- "fetch, when the event box is used" --> RACES
   HTML --> JSPDF
   HTML -. "compare: reads uploaded PDF" .-> PDFJS
   HTML -.-> FONTS
@@ -126,6 +128,15 @@ classDiagram
 - **Shown in three places:** start page bar, results coach card, PDF header band. Scoring is unaffected.
 - **Adding or removing a partner today:** edit `partners/partners.json` and add the logo, following [partners/README.md](../partners/README.md).
 
+## Race list (races.jcady.org)
+
+- **The file:** `https://races.jcady.org/list/uera.json`, about 90 KB compressed, made at every build of that site by `src/lib/uera.ts` in its repository. It holds the upcoming ultras and only facts that their race pages show. That site lets only `uera.jcady.org` read it (`public/_headers` there), and `CONNECT` in `build-site.mjs` here allows that one address.
+- **When it loads:** when the event box is first used, or when a race page's link names a race (`&race=id`). The search runs in the browser. If the file can't be loaded, the box is a plain text box, as before.
+- **What it fills in:** `RACE_QUESTIONS` in `index.html` lists it. Two questions are answered: climb per mile (needs distance and climb, or a loop's), and "single-day with no overnight stops" (needs a start time and a time limit that end on the same day). Every other fact is only shown beside its question, because it asks what the runner knows, did or plans. A blank answers nothing.
+- **Ultras only:** choosing another kind of event puts the race's facts aside.
+- **Scoring is unchanged.** A filled-in answer counts like the same answer tapped by hand, and reports hold nothing new.
+- **Changing questions:** the race questions are found by their first words. If one is reworded in the CSV, `test_tool.js` fails and names it: update `RACE_QUESTIONS` to match.
+
 ## Planned: self-service partner setup (not live)
 
 A separate Cloudflare Worker that lets a coach set up their own branded link right after buying a license. It would verify the Stripe purchase, validate the text and logo, and publish to `partners/partners.json` through the GitHub API, then remove the entry if the subscription ends. It is built and unit tested with mocked services, but it is **not deployed or tested against live Stripe, GitHub or email**. It would add a second system (the Worker, a KV store and webhooks), which is the only part of UERA that would run on a server.
@@ -153,7 +164,8 @@ sequenceDiagram
 - Static site, no server, no stored data. Visitors cannot change content.
 - Third-party scripts are jsPDF (version pinned, integrity hash) and pdf.js (version pinned, no integrity hash because it loads as a module), both from cdnjs, and the GoatCounter visit counter (no integrity hash). See [SECURITY.md](../SECURITY.md) for reporting.
 - User-controlled input that reaches the page (the `coach` query value and the partner list) is validated before use. Uploaded report data is read from a PDF the athlete chooses; its validation has not been separately reviewed. `test_tool.js` covers the partner cases, including a rejected `__proto__` key.
-- `prefillFromLink()` reads an event name and date from the part of the address after `#`. The name is capped at 120 characters, cleaned of control characters and escaped like a typed one. The date must be a real `YYYY-MM-DD` day. Neither replaces an entry, and the feedback form leaves that part of the address out.
+- The race list is read as plain text: wrong kinds of values count as not listed, ids must match `^[a-z0-9-]{1,80}$`, and names are escaped like typed ones.
+- `prefillFromLink()` reads an event name, a date and a race's id from the part of the address after `#`. The name is capped at 120 characters, cleaned of control characters and escaped like a typed one. The date must be a real `YYYY-MM-DD` day. Neither replaces an entry, and the feedback form leaves that part of the address out.
 - The feedback form posts to Formspree only when the visitor submits it.
 
 ## Limits worth knowing

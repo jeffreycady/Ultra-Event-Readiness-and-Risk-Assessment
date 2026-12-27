@@ -20,7 +20,7 @@ import { dirname, join, posix } from 'node:path';
 const WORKER = 'uera-jcady-org';
 const COUNTER = 'https://uera.goatcounter.com';
 const IMG = [];
-const CONNECT = [];
+const CONNECT = ['https://races.jcady.org/list/uera.json']; // the race list for the start page's search
 const EXTRA_HEADERS = { '/partners/*': { 'Access-Control-Allow-Origin': '*' } }; // the www.jcady.org home page reads the partner list
 
 // ---- What gets published ----
