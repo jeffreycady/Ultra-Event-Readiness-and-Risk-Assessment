@@ -540,6 +540,35 @@
   :where(.coach-grid){border-radius:var(--radius-md);overflow:hidden;}
   :where(.modal-box){border-radius:var(--radius-lg);}
   :where(.modal-box .field input:not([type=checkbox]):not([type=radio]),.modal-box .field textarea){border-radius:var(--radius-sm);}
+  /* ---------- Finding a race from races.jcady.org ---------- */
+  .race-results{list-style:none;margin:0;padding:4px;border:1px solid rgba(247,242,231,0.35);border-radius:12px;background:#25372A;}
+  .race-results[hidden]{display:none;}
+  .race-results li{padding:9px 10px;min-height:44px;border-radius:4px;cursor:pointer;}
+  .race-results li + li{box-shadow:0 -1px 0 rgba(247,242,231,0.14);}
+  .race-results li:hover,.race-results li[aria-selected=true]{background:rgba(247,242,231,0.14);}
+  .race-results li[aria-selected=true]{outline:2px solid var(--accent);outline-offset:-2px;}
+  .race-results .n{display:block;font-family:'Source Serif 4',serif;font-size:15.5px;line-height:1.3;color:#F7F2E7;}
+  .race-results .d{display:block;margin-top:2px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;line-height:1.45;color:#c8b190;}
+  #raceHint{line-height:1.5;}
+  .race-card{margin-top:18px;padding:16px 18px;border:1px solid rgba(247,242,231,0.28);border-radius:14px;background:rgba(247,242,231,0.07);}
+  .race-card .rc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#b7ac93;}
+  .race-card button{min-height:44px;margin:-12px 0;padding:0;background:none;border:none;color:var(--accent-on-dark);font-family:'IBM Plex Mono',monospace;font-size:12px;text-decoration:underline;cursor:pointer;}
+  .race-card:focus{outline:none;} /* only moved to so that it is read out, there is nothing to press on it */
+  .race-card p{margin:10px 0 0;font-size:14px;line-height:1.5;color:#d9d2c0;}
+  .race-card p.rc-name{margin-top:12px;font-size:18px;font-weight:600;line-height:1.3;color:#F7F2E7;}
+  .race-card p.rc-when{margin-top:2px;}
+  .race-card a{color:var(--accent-on-dark);}
+  .race-card dl{margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px;}
+  .race-card dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid rgba(247,242,231,0.14);}
+  .race-card dt{font-family:'IBM Plex Mono',monospace;font-size:11.5px;line-height:1.7;color:#b7ac93;}
+  .race-card dd{margin:0;font-size:14.5px;line-height:1.45;color:#F7F2E7;overflow-wrap:anywhere;}
+  .race-card dd.none{color:#b7ac93;font-style:italic;}
+  .race-note{margin:-4px 0 14px;padding:10px 14px;border:1px solid var(--line-soft);border-radius:12px;background:var(--paper-2);font-size:14.5px;line-height:1.5;color:var(--ink);}
+  .race-note .tag{display:block;margin-bottom:2px;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--accent-text);}
+  .race-note details{margin-top:6px;}
+  .race-note summary{min-height:32px;cursor:pointer;font-weight:600;}
+  .race-note ul{margin:4px 0 0;padding-left:20px;}
+  .race-note details p{margin:6px 0 0;color:var(--ink-soft);}
 </style>
 </head>
 <body>
@@ -4691,6 +4720,8 @@ const state = {
   eventType:'ultra', // 'ultra' | 'mountaineering' | 'skimo' | 'hike' — which discipline this is
   isFirstEvent:false, // separate from eventType — whether to layer in that discipline's first-timer questions
   answers:null,
+  race:null, // the race picked from races.jcady.org, or null (see RACE LIST)
+  fromListing:{}, // which answers the race listing filled in, as 'checkpoint_question', until the runner changes them
   compare:{
     beforeData:null, beforeError:null, beforeLoading:false,
     afterMode:'upload', // 'upload' | 'live'
@@ -4725,10 +4756,11 @@ function daysUntilText(dateStr){
 }
 
 /* A race page can link here with its name and start date already filled in:
-     https://uera.jcady.org/#event=Javelina%20100K&date=2027-10-30
+     https://uera.jcady.org/#event=Javelina%20100K&date=2027-10-30&race=javelina-jundred-100k
    They come after the #, which the browser keeps to itself, so the race never reaches a server
-   or the visit counter. Both are optional. The name is treated as plain text and capped, a date
-   that isn't a real YYYY-MM-DD day is ignored, and neither replaces something already entered. */
+   or the visit counter. All are optional. The name is treated as plain text and capped, a date
+   that isn't a real YYYY-MM-DD day is ignored, and neither replaces something already entered.
+   The race's id only looks the race up in the list below. One that isn't there is ignored. */
 const LINK_NAME_MAX = 120;
 function cleanLinkName(v){
   const t = String(v || '').replace(/[\p{C}\p{Z}\s]+/gu, ' ').trim();
@@ -4744,12 +4776,327 @@ function prefillFromLink(){
     const p = new URLSearchParams(window.location.hash.slice(1));
     const name = cleanLinkName(p.get('event'));
     const date = cleanLinkDate(p.get('date'));
+    const race = p.get('race') || '';
+    if(name && !state.eventName && /^[a-z0-9-]{1,80}$/.test(race)) raceSearch.linkId = race;
     if(name && !state.eventName) state.eventName = name;
     if(date && !state.eventDate){
       state.eventDate = date;
       state.phase = suggestPhase(date) || 'taper';
     }
   }catch(e){}
+}
+
+/* =========================================================
+   RACE LIST: find an ultra from races.jcady.org
+   ------------------------------------------------------------
+   Someone taking the check for an ultra can find it by name while typing the event name. Picking it fills in
+   the name and start date, answers the few questions that the course itself settles (RACE_QUESTIONS), and shows
+   the listing's facts beside the questions they bear on. The runner can change every answer.
+
+   Privacy: the whole list is one file, downloaded when the event box is first used (or when a race page's link
+   names a race). The search runs here, so neither the words typed nor the race picked is sent anywhere.
+   If the file can't be loaded, the start page works as it does without it.
+
+   races.jcady.org makes the file at every build: src/lib/uera.ts in that repository. A blank there means that
+   the listing doesn't say. It is shown as "not listed" and never answers a question.
+   Everything read from the file is treated as plain text and escaped.
+========================================================= */
+const RACE_LIST_URL = 'https://races.jcady.org/list/uera.json';
+const RACE_PAGE_URL = 'https://races.jcady.org/races/';
+const RACE_RESULTS = 6;
+const raceSearch = { loading:null, rows:[], states:{}, linkId:'', shown:[], active:-1 };
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const isDay = v => typeof v === 'string' && cleanLinkDate(v) === v && v !== '';
+// Lower case, no accents or punctuation, and one way to write a distance: "100 km" and "100K", "50 miles" and "50 Mile".
+function searchText(v){
+  return String(v ?? '').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
+    .replace(/&/g,' and ').replace(/['\u2019]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ')
+    .replace(/(\d) ?(?:km|k)\b/g,'$1k').replace(/(\d) ?(?:miles?|milers?|mi|m)\b/g,'$1 mile').trim();
+}
+function shortDay(iso){
+  const d = new Date(iso+'T00:00:00');
+  return isNaN(d) ? '' : d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+}
+// The file is column by column. Anything of the wrong kind counts as not listed, and a race without an id, name or date is left out.
+function readRaceList(data){
+  const col = (data && data.races) || {}, states = (data && data.states) || {};
+  const now = new Date(), today = [now.getFullYear(), now.getMonth()+1, now.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+  if(!Array.isArray(col.id)) return [];
+  const text = (k,i,max) => { const v = col[k] && col[k][i]; return typeof v === 'string' && v.trim() ? cleanLinkName(v).slice(0,max) : null; };
+  const num = (k,i) => { const v = col[k] && col[k][i]; return typeof v === 'number' && isFinite(v) && v >= 0 ? v : null; };
+  return col.id.map((id,i)=>{
+    const name = text('name',i,LINK_NAME_MAX), date = text('date',i,10), end = text('end',i,10);
+    if(!/^[a-z0-9-]{1,80}$/.test(id || '') || !name || !isDay(date)) return null;
+    if((isDay(end) ? end : date) < today) return null;
+    const r = { id, name, date, end:isDay(end) ? end : null, place:text('place',i,120), miles:num('miles',i) || null, length:text('length',i,200), stages:text('stages',i,60),
+      climb:num('climb',i), rate:num('rate',i), oneLoop:!!num('oneLoop',i), course:text('course',i,120), start:text('start',i,80),
+      cutoff:text('cutoff',i,40), hours:num('hours',i) || null, cutoffYear:num('cutoffYear',i), checked:isDay(text('checked',i,10)) ? text('checked',i,10) : null, aid:null };
+    const a = col.aid && col.aid[i];
+    if(Array.isArray(a) && Array.isArray(a[3])){
+      const stops = a[3].filter(s=>Array.isArray(s) && typeof s[0] === 'string').slice(0,60)
+        .map(s=>({ name:cleanLinkName(s[0]), mi:typeof s[1] === 'number' ? s[1] : null, by:typeof s[2] === 'string' ? cleanLinkName(s[2]) : null }));
+      if(stops.length) r.aid = { kind:typeof a[0] === 'string' ? cleanLinkName(a[0]) : 'Aid station', year:typeof a[1] === 'number' ? a[1] : null, noYear:!!a[2], stops };
+    }
+    // What the search looks at. The name counts most, then the place, then the date.
+    const [y,m,d] = date.split('-'), code = String(r.place || '').split(',').pop().trim();
+    const state = Object.prototype.hasOwnProperty.call(states,code) && typeof states[code] === 'string' ? states[code] : '';
+    r.find = [searchText(name), searchText([r.place, state, text('week',i,120)].join(' ')), searchText([MONTHS[m-1], y].join(' '))+' '+Number(d)];
+    return r;
+  }).filter(Boolean);
+}
+function loadRaces(){
+  if(raceSearch.loading) return raceSearch.loading;
+  if(typeof fetch !== 'function') return Promise.resolve();
+  const stop = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = stop && setTimeout(()=>stop.abort(), 20000);
+  raceSearch.loading = fetch(RACE_LIST_URL, { credentials:'omit', referrerPolicy:'no-referrer', signal:stop ? stop.signal : undefined })
+    .then(res=>{ if(!res.ok) throw new Error('race list '+res.status); return res.json(); })
+    .then(data=>{ raceSearch.rows = readRaceList(data); })
+    // No list, no search: the box is then a plain text box. The next visit to it tries again.
+    .catch(()=>{ raceSearch.rows = []; raceSearch.loading = null; })
+    .then(()=>{ clearTimeout(timer); });
+  return raceSearch.loading;
+}
+// Every word typed must start a word of the race's name, place or date. Returns all matches, the best first.
+function findRaces(typed){
+  const q = searchText(typed), words = q.split(' ').filter(Boolean);
+  if(q.length < 2) return [];
+  const hits = [];
+  for(const r of raceSearch.rows){
+    let score = 0, all = true;
+    for(const w of words){
+      const at = r.find.findIndex((t,i)=> i===2 && /^\d{1,2}$/.test(w) ? (' '+t+' ').includes(' '+w+' ') : (' '+t).includes(' '+w));
+      if(at === -1){ all = false; break; }
+      score += [4,2,1][at];
+    }
+    if(!all) continue;
+    if(r.find[0] === q) score += 6; else if((r.find[0]+' ').startsWith(q)) score += 3;
+    hits.push([score,r]);
+  }
+  return hits.sort((a,b)=> b[0]-a[0] || a[1].date.localeCompare(b[1].date) || a[1].name.localeCompare(b[1].name)).map(h=>h[1]);
+}
+
+/* ---- What the listing says, in words ---- */
+const count = n => Number(n).toLocaleString('en-US');
+const milesText = mi => `${count(Math.round(mi*10)/10)} mi (${count(Math.round(mi*1.609344))} km)`;
+function hoursText(h){
+  const t = Math.round(h*60), hh = Math.floor(t/60), mm = t%60;
+  return [hh ? `${hh} hour${hh===1?'':'s'}` : '', mm ? `${mm} minutes` : ''].filter(Boolean).join(' ');
+}
+function raceLength(r){
+  const base = r.miles ? milesText(r.miles) : r.length;
+  return base ? base + (r.stages ? ` in all, ${r.stages}` : '') : r.stages;
+}
+const isBackyard = r => /last one standing/.test(r.length || '');
+function raceClimb(r){
+  if(r.rate === null) return r.oneLoop ? 'The climb listed may be for one loop only, so it isn\u2019t used here.' : null;
+  if(r.climb !== null && r.miles) return `${count(r.climb)} ft of climb over ${count(r.miles)} mi, about ${count(r.rate)} ft a mile`;
+  return `About ${count(r.rate)} ft of climb a mile, going by one loop`;
+}
+// Minutes after midnight, only for a plain time of day such as "6:00 AM".
+function startMinutes(r){
+  const m = String(r.start || '').match(/^(\d{1,2}):(\d\d) ([AP])M(?: [A-Z]{2,4})?$/);
+  return m && m[1] >= 1 && m[1] <= 12 && m[2] < 60 ? (m[1]%12 + (m[3]==='P' ? 12 : 0))*60 + Number(m[2]) : null;
+}
+function raceTimes(r){
+  if(!r.miles && !r.hours) return r.start ? `Starts ${r.start}.` : null;
+  const limit = r.hours ? hoursText(r.hours) : null, from = startMinutes(r);
+  if(!limit) return r.start ? `Starts ${r.start}. ${r.cutoff==='None' ? 'There is no finish cutoff.' : r.cutoff ? `Finish cutoff: ${r.cutoff}.` : 'No finish cutoff is listed.'}` : r.cutoff==='None' ? 'There is no finish cutoff.' : null;
+  const what = r.miles ? `The finish cutoff is ${limit} after the start` : `It runs for ${limit}`;
+  const year = r.cutoffYear ? ` That cutoff is from the ${r.cutoffYear} race.` : '';
+  if(from === null) return `${what}. ${r.start ? `Start: ${r.start}.` : 'The start time isn\u2019t listed.'}${year}`;
+  const end = from + Math.round(r.hours*60), days = Math.floor(end/1440), h = Math.floor(end%1440/60), min = String(end%60).padStart(2,'0');
+  const clock = end%1440 === 0 ? 'midnight' : `${h%12||12}:${min} ${h<12?'AM':'PM'}`;
+  const on = end%1440 === 0 ? days-1 : days;
+  return `Starts ${r.start}. ${what}, at ${clock}${on===0 ? ' the same day' : on===1 ? ' the next day' : ` ${on} days later`}.${year}`;
+}
+// True only when the listing itself shows that the whole race fits in one calendar day.
+function endsSameDay(r){
+  const from = startMinutes(r);
+  return !r.stages && !r.end && from !== null && r.hours !== null && from + r.hours*60 <= 1440;
+}
+function raceAid(r){
+  if(!r.aid) return '';
+  const rows = r.aid.stops.map(s=>`<li>${escapeHtml(s.name)}${s.mi ? `, mile ${count(s.mi)}` : ''}${s.by ? `: ${escapeHtml(s.by)}` : ''}</li>`).join('');
+  const age = r.aid.year ? `These are from the ${r.aid.year} guide, so this year\u2019s may differ.` : r.aid.noYear ? 'The organizer\u2019s page doesn\u2019t say which year these are for.' : '';
+  return `<details><summary>${escapeHtml(r.aid.kind)} cutoffs (${r.aid.stops.length})</summary><ul>${rows}</ul>${age ? `<p>${age}</p>` : ''}</details>`;
+}
+// The weekly hours in the question are given for two groups of distances. 55 to 60 miles sits between them.
+function raceWeeklyHours(r){
+  if(!r.miles) return r.length ? `This race has no set distance (${r.length.charAt(0).toLowerCase()+r.length.slice(1)}), so go by the distance you\u2019re aiming for.` : null;
+  if(r.stages) return `This is a stage race, ${raceLength(r)}. The question\u2019s hours are for a race run in one go.`;
+  const mi = milesText(r.miles);
+  if(r.miles < 55) return `Your race is ${mi}, so the 6 hours a week for a 50K or 50-miler applies.`;
+  if(r.miles < 60) return `Your race is ${mi}, between a 50-miler and a 100K. Go by the 9 hours a week to be on the safe side.`;
+  return `Your race is ${mi}, so the 9 hours a week for a 100K or 100-miler applies${r.miles > 110 ? ', as a minimum' : ''}.`;
+}
+
+/* ---- Which questions the listing answers, and where its facts are shown ----
+   Questions are found by their first words, because the CSV can add or move them. An answer is only filled in when the
+   options still read as expected, so a reworded question is left to the runner (test_tool.js then fails, as a reminder).
+   answer: the option to select, or null. Only for what the course settles, never for what the runner knows, did or plans.
+   note:   the facts beside the question. missing: what to say when the listing doesn't have them. */
+const CLIMB_OPTIONS = [/^Under 50 ft/, /^50\D+150 ft/, /^150\D+300 ft/, /^Over 300 ft/];
+function climbAnswer(r,q){
+  if(r.rate === null || q.opts.length !== 4 || !CLIMB_OPTIONS.every((re,i)=>re.test(q.opts[i]))) return null;
+  return r.rate < 50 ? 0 : r.rate <= 150 ? 1 : r.rate <= 300 ? 2 : 3;
+}
+function singleDayAnswer(r,q){
+  const na = q.naIndex;
+  return na !== undefined && /^Not applicable\b.*single-day with no overnight stops/.test(q.opts[na]) && endsSameDay(r) ? na : null;
+}
+const sentence = s => s && (/[.!]$/.test(s) ? s : s+'.');
+const lengthAndTime = r => [sentence(raceLength(r)), raceTimes(r)].filter(Boolean).join(' ') || null;
+const RACE_QUESTIONS = [
+  { cat:'terrain', q:/^Roughly how much elevation gain\/loss/, label:'climb per mile', answer:climbAnswer, note:r=>sentence(raceClimb(r)), missing:()=>'This race\u2019s climb isn\u2019t listed, so this one is yours to answer.' },
+  { cat:'terrain', q:/^What best describes the terrain/, note:r=>[r.rate !== null ? sentence(raceClimb(r)) : '', r.course ? `Course: ${sentence(r.course)}` : '', r.rate !== null || r.course ? 'The listing doesn\u2019t say how technical it is.' : ''].filter(Boolean).join(' ') || null },
+  { cat:'gear', q:/^If your event involves moving after dark/, note:raceTimes },
+  { cat:'gear', q:/^If your event spans multiple days or nights/, label:'single-day event', answer:singleDayAnswer, note:r=>[r.stages ? sentence(r.stages) : '', raceTimes(r)].filter(Boolean).join(' ') || null },
+  { cat:'training', q:/^How is your weekly vertical/, note:r=>r.rate !== null ? sentence(raceClimb(r)) : null },
+  { cat:'training', q:/^Did your climbing\/descending training/, note:r=>r.rate !== null ? sentence(raceClimb(r)) : null },
+  { cat:'training', q:/^How are your longest efforts progressing/, note:lengthAndTime },
+  { cat:'training', q:/^Did your long days or back-to-back/, note:lengthAndTime },
+  { cat:'training', q:/^Looking back at your training block/, note:r=>sentence(raceLength(r)) },
+  { cat:'training', q:/^Can your training availability support/, note:raceWeeklyHours },
+  { cat:'logistics', q:/^How familiar are you with the checkpoints/, note:raceTimes, html:raceAid, missing:r=>isBackyard(r) ? null : 'No cutoffs are listed for this race. Check the organizer\u2019s runner guide.' }
+];
+// The picked race, while the check is for an ultra. The list holds nothing else.
+function activeRace(){ return state.eventType === 'ultra' ? state.race : null; }
+function raceQuestion(ci,q){ return RACE_QUESTIONS.find(x=>x.cat === CATEGORIES[ci].id && x.q.test(q.q)) || null; }
+function raceAnswer(ci,q){
+  const r = activeRace(), x = r && raceQuestion(ci,q);
+  return x && x.answer ? x.answer(r,q) : null;
+}
+// Selects the answers that the course settles. Runs on fresh answers, and never replaces one that is already there.
+function answerFromRace(){
+  state.fromListing = {};
+  if(!activeRace()) return;
+  CATEGORIES.forEach((c,ci)=> getQuestions(ci).forEach((q,qi)=>{
+    const a = state.answers[ci][qi] === null ? raceAnswer(ci,q) : null;
+    if(a !== null){ state.answers[ci][qi] = a; state.fromListing[ci+'_'+qi] = true; }
+  }));
+}
+function raceNoteHTML(ci,qi,q){
+  const r = activeRace(), x = r && raceQuestion(ci,q);
+  if(!x) return '';
+  const filled = !!state.fromListing[ci+'_'+qi], extra = x.html ? x.html(r) : '', note = x.note(r) || (extra || !x.missing ? '' : x.missing(r));
+  if(!note && !extra) return '';
+  return `<div class="race-note" id="q${ci}_${qi}_race"><span class="tag mono">${filled ? 'Filled in from the race listing' : 'From the race listing'}</span> ${escapeHtml(note || '')}${filled ? ' Change it if that\u2019s wrong.' : ''}${extra}</div>`;
+}
+
+/* ---- On the start page ---- */
+function raceCardHTML(){
+  const r = activeRace();
+  if(!r) return '';
+  const row = (k,v)=>`<div><dt>${k}</dt><dd${v ? '' : ' class="none"'}>${escapeHtml(v || 'Not listed')}</dd></div>`;
+  const filled = [];
+  CATEGORIES.forEach((c,ci)=> getQuestions(ci).forEach(q=>{ if(raceAnswer(ci,q) !== null) filled.push(raceQuestion(ci,q).label); }));
+  const done = filled.length
+    ? `Answered for you: ${filled.join(' and ')}. You\u2019ll see ${filled.length===1 ? 'it' : 'them'} marked, and you can change ${filled.length===1 ? 'it' : 'them'}.`
+    : 'This listing doesn\u2019t have enough to answer a question for you, so every answer is yours.';
+  const cutoff = r.miles || r.cutoff ? (r.hours ? hoursText(r.hours) + (r.cutoffYear ? ` (${r.cutoffYear} race)` : '') : r.cutoff) : r.hours ? hoursText(r.hours) : isBackyard(r) ? 'Last one standing' : null;
+  return `<div class="race-card" id="raceCard" tabindex="-1" role="group" aria-label="Details of the race you picked">
+        <div class="rc-head"><span class="mono">From races.jcady.org</span><button type="button" id="raceClear">Remove this race</button></div>
+        <p class="rc-name">${escapeHtml(r.name)}</p>
+        <p class="rc-when">${shortDay(r.date)}${r.end ? ' to '+shortDay(r.end) : ''}${r.place ? ' \u00b7 '+escapeHtml(r.place) : ''}</p>
+        ${state.eventDate && state.eventDate !== r.date ? `<p class="rc-when">Your start date is different from the listing\u2019s.</p>` : ''}
+        <dl>
+          ${row('Distance', raceLength(r))}
+          ${row('Climb', raceClimb(r))}
+          ${row('Course', r.course || (/loop/i.test(r.length || '') ? 'Loops' : null))}
+          ${row('Start time', r.start)}
+          ${row('Finish cutoff', cutoff)}
+          ${row('Aid cutoffs', r.aid ? `${r.aid.stops.length} listed, shown in the Logistics checkpoint` : null)}
+        </dl>
+        <p>${done}</p>
+        <p>${r.checked ? `Listing last checked ${shortDay(r.checked)}.` : 'No check date is listed.'} Races change, so confirm with the organizer. <a href="${RACE_PAGE_URL}${r.id}/" target="_blank" rel="noopener">Open the race page</a></p>
+      </div>`;
+}
+const raceHint = () => state.eventType !== 'ultra' ? '' : state.race ? '' : 'Type to find your ultra on races.jcady.org, or enter your own event.';
+function say(msg){ const live = document.getElementById('a11yStatus'); if(live) live.textContent = msg; }
+function closeRaceResults(){
+  raceSearch.shown = []; raceSearch.active = -1;
+  const list = document.getElementById('raceResults'), box = document.getElementById('eventName');
+  if(list){ list.hidden = true; list.innerHTML = ''; }
+  if(box){ box.setAttribute('aria-expanded','false'); box.removeAttribute('aria-activedescendant'); }
+}
+function showRaceResults(){
+  const list = document.getElementById('raceResults'), box = document.getElementById('eventName'), hint = document.getElementById('raceHint');
+  if(!list || !box || state.eventType !== 'ultra') return;
+  const all = activeRace() ? [] : findRaces(box.value);
+  if(hint) hint.textContent = activeRace() ? '' : !raceSearch.rows.length || searchText(box.value).length < 2 ? raceHint()
+    : !all.length ? 'No race on races.jcady.org matches that. Your own event works too.'
+    : all.length > RACE_RESULTS ? `${count(all.length)} races match. Add a word, a state or a month to narrow it down.` : '';
+  closeRaceResults();
+  if(!all.length) return;
+  raceSearch.shown = all.slice(0,RACE_RESULTS);
+  list.innerHTML = raceSearch.shown.map((r,i)=>`<li role="option" id="race${i}" data-i="${i}" aria-selected="false"><span class="n">${escapeHtml(r.name)}</span><span class="d">${[shortDay(r.date), r.place, r.miles ? count(r.miles)+' mi' : r.length].filter(Boolean).map(escapeHtml).join(' \u00b7 ')}</span></li>`).join('');
+  list.hidden = false;
+  box.setAttribute('aria-expanded','true');
+  say(`${count(all.length)} race${all.length===1 ? '' : 's'} found.`);
+}
+function moveRaceChoice(step){
+  const n = raceSearch.shown.length, box = document.getElementById('eventName');
+  if(!n) return;
+  raceSearch.active = raceSearch.active === -1 ? (step > 0 ? 0 : n-1) : (raceSearch.active + step + n) % n;
+  document.querySelectorAll('#raceResults li').forEach((li,i)=>{ li.setAttribute('aria-selected', String(i === raceSearch.active)); });
+  box.setAttribute('aria-activedescendant','race'+raceSearch.active);
+}
+function pickRace(r){
+  state.race = r;
+  state.eventName = r.name;
+  state.eventDate = r.date;
+  state.phase = suggestPhase(r.date) || 'taper';
+  closeRaceResults();
+  render(false);
+  const card = document.getElementById('raceCard');
+  if(card){ card.focus({preventScroll:true}); if(card.scrollIntoView) card.scrollIntoView({block:'nearest'}); }
+  say(`${r.name} filled in, with its start date and course details.`);
+}
+function dropRace(clear){
+  const r = state.race;
+  state.race = null;
+  if(clear) state.eventName = '';
+  // An emptied box starts over, so the race's date goes with it. A date that the runner typed stays.
+  if(!state.eventName.trim() && state.eventDate === r.date){ state.eventDate = ''; state.phase = 'taper'; }
+  render(false);
+}
+function attachRaceEvents(){
+  const box = document.getElementById('eventName'), list = document.getElementById('raceResults'), clear = document.getElementById('raceClear');
+  const search = ()=>{ if(state.eventType === 'ultra') loadRaces().then(()=>{ if(document.activeElement === document.getElementById('eventName')) showRaceResults(); }); };
+  box.addEventListener('focus', search);
+  box.addEventListener('input', ()=>{
+    state.eventName = box.value;
+    // Another name is another event, so the picked race's facts go.
+    if(state.race && box.value !== state.race.name) dropRace(false);
+    search();
+  });
+  box.addEventListener('keydown', e=>{
+    if(!raceSearch.shown.length) return;
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); moveRaceChoice(e.key === 'ArrowDown' ? 1 : -1); }
+    else if(e.key === 'Enter' && raceSearch.active >= 0){ e.preventDefault(); pickRace(raceSearch.shown[raceSearch.active]); }
+    else if(e.key === 'Escape'){ e.preventDefault(); closeRaceResults(); }
+  });
+  box.addEventListener('blur', closeRaceResults);
+  list.addEventListener('mousedown', e=> e.preventDefault()); // keeps the box in focus, so the list is still there for the click
+  list.addEventListener('click', e=>{
+    const li = e.target.closest('li[data-i]'), r = li && raceSearch.shown[li.dataset.i];
+    if(r) pickRace(r);
+  });
+  if(clear) clear.addEventListener('click', ()=>{ dropRace(true); document.getElementById('eventName').focus(); });
+}
+// A race page's link names its race (&race=id), so its facts are filled in as if it had been picked here.
+function attachLinkedRace(){
+  const id = raceSearch.linkId, name = state.eventName;
+  if(!id || state.eventType !== 'ultra') return;
+  loadRaces().then(()=>{
+    const r = raceSearch.rows.find(x=>x.id === id);
+    if(!r || state.race || state.eventType !== 'ultra' || state.eventName !== name || !['hero','stepper'].includes(state.screen)) return;
+    state.race = r;
+    if(state.screen === 'stepper') answerFromRace(); // the runner was quicker than the download
+    render(false);
+  });
 }
 
 /* Note: the topo contour pattern (--contour-pattern) and the
@@ -4837,7 +5184,9 @@ function renderHero(){
       <div class="hero-meta">
         <div class="field">
           <label for="eventName">Event name (optional)</label>
-          <input id="eventName" type="text" placeholder="e.g. Western States 100, or Colorado Trail thru-hike" value="${escapeHtml(state.eventName)}">
+          <input id="eventName" type="text" placeholder="e.g. Western States 100, or Colorado Trail thru-hike" value="${escapeHtml(state.eventName)}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="raceResults" aria-describedby="raceHint">
+          <ul id="raceResults" class="race-results" role="listbox" aria-label="Races that match" hidden></ul>
+          <span class="countdown-hint" id="raceHint">${raceHint()}</span>
         </div>
         <div class="field">
           <label for="eventDate">Start date (optional)</label>
@@ -4845,6 +5194,7 @@ function renderHero(){
           <span class="countdown-hint" id="countdownHint">${daysUntilText(state.eventDate)}</span>
         </div>
       </div>
+      ${raceCardHTML()}
 
       <div class="phase-field">
         <label>Training Phase</label>
@@ -4890,7 +5240,7 @@ function renderHero(){
 
       <div class="timing-note">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false"><rect x="3.5" y="7" width="9" height="6.5" rx="1" stroke="#c8b190"/><path d="M5.5 7V4.8a2.5 2.5 0 0 1 5 0V7" stroke="#c8b190" stroke-width="1.2"/></svg>
-        Nothing you enter here is stored or sent anywhere. Your answers stay on your device — private to you, until and unless you choose to export or share a PDF yourself.
+        Nothing you enter here is stored or sent anywhere. Your answers stay on your device — private to you, until and unless you choose to export or share a PDF yourself. The race list is downloaded from races.jcady.org and searched on your device, so your search isn't sent either.
       </div>
 
       <div class="checkpoint-list">
@@ -4988,6 +5338,7 @@ function renderStepper(){
   const extraActive = currentExtra(cat);
   const extraSplit = extraActive ? baseLen : -1;
   const extraLabel = EVENT_TYPE_LABEL[state.eventType];
+  const raceNotes = questions.map((q,qi)=>raceNoteHTML(ci,qi,q));
   return `
   <section class="stepper-header">
     <div class="wrap">
@@ -5017,7 +5368,8 @@ function renderStepper(){
         ` : ''}
         <div class="question">
           <p class="q" id="q${ci}_${qi}_label"><span class="q-num mono">${String(qi+1).padStart(2,'0')}</span>${escapeHtml(q.q)}${q.info ? ' <span class="info-tag mono">FOR YOUR COACH \u2014 DOESN\u2019T AFFECT YOUR SCORE</span>' : ''}</p>
-          <div class="options" role="radiogroup" aria-labelledby="q${ci}_${qi}_label">
+          ${raceNotes[qi]}
+          <div class="options" role="radiogroup" aria-labelledby="q${ci}_${qi}_label"${raceNotes[qi] ? ` aria-describedby="q${ci}_${qi}_race"` : ''}>
             ${q.opts.map((opt,oi)=>`
               <label class="opt ${state.answers[ci][qi]===oi?'selected':''}">
                 <input type="radio" name="q${ci}_${qi}" value="${oi}" ${state.answers[ci][qi]===oi?'checked':''} data-ci="${ci}" data-qi="${qi}">
@@ -5634,7 +5986,7 @@ function attachEvents(){
   }
 
   if(state.screen==='hero'){
-    document.getElementById('eventName').addEventListener('input', e=> state.eventName = e.target.value);
+    attachRaceEvents();
     document.getElementById('eventDate').addEventListener('input', e=>{
       state.eventDate = e.target.value;
       state.phase = suggestPhase(state.eventDate) || 'taper';
@@ -5653,6 +6005,7 @@ function attachEvents(){
     // The number of questions depends on the choices on this screen, so the answers start empty from here.
     document.getElementById('startBtn').addEventListener('click', ()=>{
       initAnswers();
+      answerFromRace();
       state.lastScored = null;
       state.screen='stepper'; state.step=0; render();
     });
@@ -5667,6 +6020,7 @@ function attachEvents(){
       inp.addEventListener('change', e=>{
         const ci = +e.target.dataset.ci, qi = +e.target.dataset.qi;
         state.answers[ci][qi] = +e.target.value;
+        delete state.fromListing[ci+'_'+qi];
         render(false);
       });
     });
@@ -5840,6 +6194,7 @@ function attachEvents(){
 
 prefillFromLink();
 render();
+attachLinkedRace();
 preloadCoachLogos();
 loadPartnerRegistry();
 </script>

@@ -371,6 +371,70 @@ async function main() {
     check('Race link checks (threw: ' + e.message + ')', false);
   }
 
+  // The race list from races.jcady.org (fetch stubbed): the search, what a picked race fills in, and what it must leave alone
+  console.log('\nRace search');
+  try {
+    const next = new Date().getFullYear() + 1, day = `${next}-04-24`;
+    const list = { made: '2026-01-01', states: { UT: 'Utah' }, races: {
+      id: ['full-50k', 'blank-100', 'long-100k', 'yard', 'BAD ID', 'over'], name: ['Full 50K', 'Blank 100 Mile', 'Déjà Long 100 km', 'The Yard', 'Bad', 'Over 50K'],
+      date: [day, day, day, day, day, '2020-01-01'], end: [null, null, `${next}-04-25`, null, null, null], place: ['Moab, UT', 'Moab, UT', '<img src=x onerror=window.pwned=1>', null, null, null],
+      miles: [31, 100, 62, null, 5, 5], length: [null, null, null, '4.17 mi loop, every hour, last one standing', null, null], climb: [6200, null, 18700, null, 1, 1], rate: [200, null, 302, 34, 1, 1],
+      start: ['6:00 AM', null, '6:00 AM', null, null, null], cutoff: ['10:00', null, '34:00', null, null, null], hours: [10, null, 34, null, null, null],
+      aid: [['Aid station', null, 1, [['River', 12, '10:30 AM']]], null, null, null, null, null] } };
+    const load = async (tail, body) => {
+      const vc5 = new VirtualConsole(), errs = [], asked = [];
+      vc5.on('jsdomError', e => { if (!String(e.message).includes('Not implemented')) errs.push(e.message); });
+      const h5 = rawHtml.replace(/<script type="module">[\s\S]*?<\/script\b[^>]*>/, '').replace('<link rel="stylesheet" href="theme.css">', '')
+        .replace('<script src="theme.js"></script>', '<script>' + fs.readFileSync(jsPath, 'utf8') + '</script>');
+      const d = new JSDOM(h5, { url: 'https://uera.jcady.org/' + tail, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc5,
+        beforeParse(w) { w.fetch = async u => { asked.push(String(u)); if (!body) throw new Error('offline'); return { ok: true, json: async () => body }; }; } });
+      await wait(60);
+      const w = d.window, doc = w.document, box = () => doc.getElementById('eventName');
+      const type = async t => { box().focus(); box().value = t; box().dispatchEvent(new w.Event('input', { bubbles: true })); await wait(20); return [...doc.querySelectorAll('#raceResults li .n')].map(x => x.textContent); };
+      const pick = async t => { await type(t); const li = doc.querySelector('#raceResults li'); li.dispatchEvent(new w.Event('click', { bubbles: true })); await wait(10); };
+      // The answer and note of the question that starts with these words, on the checkpoint with this id.
+      const see = (cat, start) => JSON.parse(w.eval(`(()=>{const ci=CATEGORIES.findIndex(c=>c.id===${JSON.stringify(cat)}); const qi=getQuestions(ci).findIndex(q=>q.q.startsWith(${JSON.stringify(start)})); return JSON.stringify({found:qi>=0, a:state.answers[ci][qi], opt:getQuestions(ci)[qi]?.opts[state.answers[ci][qi]]??null, note:qi>=0?raceNoteHTML(ci,qi,getQuestions(ci)[qi]):''});})()`));
+      return { w, doc, box, type, pick, see, asked, errs, start: async () => { doc.getElementById('startBtn').click(); await wait(10); }, filled: () => w.eval('state.answers.flat().filter(a=>a!==null).length') };
+    };
+    const CLIMB = 'Roughly how much elevation gain/loss', SHELTER = 'If your event spans multiple days or nights';
+
+    const s = await load('', list);
+    check('The race list is not loaded until the event box is used', !s.asked.some(u => u.includes('uera.json')));
+    check('Search finds a race by name, state and month, whatever the accents or way to write km', (await s.type('full')).join() === 'Full 50K' && (await s.type('utah april 100 mile')).join() === 'Blank 100 Mile' && (await s.type('deja 100k')).join() === 'Déjà Long 100 km');
+    check('Past races and broken rows are left out', (await s.type('over')).length === 0 && (await s.type('bad')).length === 0);
+    await s.pick('full 50k');
+    check('Picking a race fills in its name, date and phase', s.box().value === 'Full 50K' && s.doc.getElementById('eventDate').value === day && !!s.doc.getElementById('raceCard'));
+    await s.start();
+    const c1 = s.see('terrain', CLIMB), sh1 = s.see('gear', SHELTER);
+    check('The climb question is answered from the listing and marked', c1.a === 2 && /Filled in from the race listing/.test(c1.note));
+    check('A race that ends the same day counts as single-day', /^Not applicable/.test(sh1.opt || ''));
+    check('Nothing else is answered for the runner', s.filled() === 2);
+    check('Cutoffs are shown beside the checkpoint question', /10 hours/.test(s.see('logistics', 'How familiar are you with the checkpoints').note) && /River/.test(s.see('logistics', 'How familiar are you with the checkpoints').note));
+    // Every question the listing bears on must still be found by its first words, in one of the two phases or with the first-event questions.
+    const lost = JSON.parse(s.w.eval(`JSON.stringify(RACE_QUESTIONS.filter(x=>{const c=CATEGORIES.find(c=>c.id===x.cat); return !c || !JSON.stringify(c, (k,v)=>v && v.q && x.q.test(v.q) ? {hit:'@@'} : v).includes('@@');}).map(x=>String(x.q)))`));
+    if (lost.length) console.log('    reworded in the CSV, update RACE_QUESTIONS in index.html: ' + lost.join(', '));
+    check('Every question in RACE_QUESTIONS is still in the CSV', lost.length === 0);
+    const rate = r => s.w.eval(`climbAnswer({rate:${r}}, getQuestions(0).find(q=>q.q.startsWith(${JSON.stringify(CLIMB)})))`);
+    check('Climb per mile lands in the right option at every limit', [49, 50, 150, 151, 300, 301].map(rate).join() === '0,1,1,2,2,3' && rate(null) === null);
+    check('A reworded option is never answered', s.w.eval('climbAnswer({rate:100}, {opts:["a","b","c","d"]})') === null);
+
+    const b = await load('', list); await b.pick('blank'); await b.start();
+    check('A blank climb leaves the question empty and says so', b.see('terrain', CLIMB).a === null && /isn\u2019t listed/.test(b.see('terrain', CLIMB).note) && b.filled() === 0);
+    const l = await load('', list); await l.pick('deja'); const kept = !l.w.pwned && !l.doc.querySelector('#raceCard img'); await l.start();
+    check('A race over two days leaves the shelter question to the runner', l.see('terrain', CLIMB).a === 3 && l.see('gear', SHELTER).a === null);
+    check('Markup in the list stays plain text', kept && !l.errs.length);
+    const h = await load('', list); await h.pick('full 50k'); h.doc.querySelector('input[value=hike]').click(); await wait(10); await h.start();
+    check('Another kind of event gets nothing from the listing', h.filled() === 0);
+    const n = await load('', list); await n.pick('full 50k'); await n.type('My own run'); await n.start();
+    check('Another name drops the race', n.filled() === 0 && n.w.eval('state.eventName') === 'My own run');
+    const off = await load('', null); await off.type('full'); await off.type('Full 50K'); await off.start();
+    check('Without the list the page works as before', off.w.eval('state.eventName') === 'Full 50K' && off.filled() === 0 && !off.errs.length);
+    const link = await load('#event=Full%2050K&date=' + day + '&race=full-50k', list), gone = await load('#event=Gone&date=' + day + '&race=gone', list);
+    check('A race page link brings the course facts, an unknown race only its name and date', !!link.doc.getElementById('raceCard') && !gone.doc.getElementById('raceCard') && gone.box().value === 'Gone' && !gone.errs.length);
+  } catch (e) {
+    check('Race search checks (threw: ' + e.message + ')', false);
+  }
+
   printSummaryAndExit();
 }
 

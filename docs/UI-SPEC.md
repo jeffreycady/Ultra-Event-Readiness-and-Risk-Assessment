@@ -12,11 +12,16 @@ Describes the UI as built in `index.html`, `theme.css` and `theme.js`. Where thi
 
 | Screen | Purpose | Key elements |
 |---|---|---|
-| Start (`hero`) | Set up the assessment | Event name, date, event type (ultra, mountaineering, skimo, hike), first-event toggle; partner bar and coach card if a branded link is used |
+| Start (`hero`) | Set up the assessment | Event name with a race search, a card with the picked race's facts, date, event type (ultra, mountaineering, skimo, hike), first-event toggle; partner bar and coach card if a branded link is used |
 | Stepper (`stepper`) | Answer the ten categories | Sticky top bar with a live skyline (see below), one category's questions per step, single-choice options, "N/A" where a question allows it, learning links |
 | Results (`results`) | Show readiness and next steps | Coach card at top (branded links), overall tier, radar chart, skyline chart, per-category tier and remediation, PDF button |
 | Compare (`compare`) | Before and after | Upload an earlier PDF, choose the after state (upload or the live session), side-by-side radar and insights, compare PDF |
 | Modals | Secondary content | License, learning resources, feedback form |
+
+## Race search and race facts
+- Typing in the event name box lists up to six ultras under it (a combobox: arrow keys, Enter and Escape work). The hint under the box says when more match.
+- A picked race shows a card with its facts, each blank as "Not listed", what gets answered for the runner, the day the listing was checked and a link to its page.
+- In the stepper, a box above the options holds the listing's facts. Its label reads "Filled in from the race listing" while that answer stands, and "From the race listing" otherwise.
 
 ## Live skyline in the stepper bar
 - One peak per checkpoint in the sticky top bar. When the visitor presses **Next** on a checkpoint, its peak rises in, sized by its risk score and coloured by its tier (green, amber, red). The checkpoint they are on is a dashed outline, and later ones are small grey stubs.
