@@ -4,6 +4,7 @@ A free readiness and risk assessment for ultramarathons, mountaineering, ski mou
 
 **Live tool:** https://uera.jcady.org
 **How it's scored, and the sources:** https://www.jcady.org/framework.html
+**How to use it, for runners and coaches:** https://www.jcady.org/guide.html
 **Built by:** [Jeff Cady](https://jcady.org), UESCA Certified Ultrarunning Coach
 **How it all fits together:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
@@ -45,6 +46,8 @@ LICENSE.md                         License
 ## How the tool is built
 
 The questions live in the CSV, not in the code. Changing a question means editing the CSV and opening a pull request. A GitHub Action parses the CSV, rebuilds the data inside `index.html`, runs the regression suite, and on `main` commits the rebuilt file, which Cloudflare then publishes. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+Answers that set off the red "Deal with this first" warning are marked in the CSV's last two columns. The answer there must match the option word for word: if you reword one, reword both, or the build stops.
 
 ## Run it locally
 

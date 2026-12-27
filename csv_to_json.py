@@ -12,6 +12,9 @@ import csv
 import json
 import sys
 
+WARN_COL = 'Warning Answers (pipe-delimited)'  # answers that set off the red warning, copied exactly from the options
+STEP_COL = 'Warning First Step'                # what the warning tells the athlete to do first
+
 def main(csv_path, out_path):
     with open(csv_path, newline='', encoding='utf-8') as f:
         rows = list(csv.DictReader(f))
@@ -26,6 +29,11 @@ def main(csv_path, out_path):
         return data[cat_id][variant]
 
     errors = []
+
+    # Without these columns the red warning would vanish without a word, so a file that lacks them is refused.
+    for col in (WARN_COL, STEP_COL):
+        if rows and col not in rows[0]:
+            errors.append(f'Line 1: missing column {col!r}')
 
     for i, r in enumerate(rows, start=2):  # row 2 = first data row (1 = header)
         row_type = r['Row Type'].strip()
@@ -59,6 +67,20 @@ def main(csv_path, out_path):
                 q['info'] = True
             elif info not in ('', 'N'):
                 errors.append(f'Line {i}: Informational Only should be Y or N, got {info!r}')
+            # Matched by the answer's full text, so rewording an answer here without rewording its warning stops the build.
+            warn = [w.strip() for w in (r.get(WARN_COL) or '').split('|') if w.strip()]
+            step = (r.get(STEP_COL) or '').strip()
+            if bool(warn) != bool(step):
+                errors.append(f'Line {i}: a warning needs both its answers and its first step')
+            for w in warn:
+                if w not in opts:
+                    errors.append(f'Line {i}: warning answer is not one of the options: {w!r}')
+                elif q.get('naIndex') == opts.index(w):
+                    errors.append(f'Line {i}: "Not applicable" cannot set off a warning')
+                else:
+                    q.setdefault('serious', []).append(opts.index(w))
+            if warn:
+                q['seriousStep'] = step
             b['questions'].append(q)
 
         elif row_type == 'Checklist Item Link':
