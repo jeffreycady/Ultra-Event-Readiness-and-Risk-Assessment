@@ -14,6 +14,7 @@ import sys
 
 WARN_COL = 'Warning Answers (pipe-delimited)'  # answers that set off the red warning, copied exactly from the options
 STEP_COL = 'Warning First Step'                # what the warning tells the athlete to do first
+SHOW_COL = 'Show If Risky (Y/N)'               # one poor answer here shows on the results page even if the checkpoint scores Low
 
 def main(csv_path, out_path):
     with open(csv_path, newline='', encoding='utf-8') as f:
@@ -31,7 +32,7 @@ def main(csv_path, out_path):
     errors = []
 
     # Without these columns the red warning would vanish without a word, so a file that lacks them is refused.
-    for col in (WARN_COL, STEP_COL):
+    for col in (WARN_COL, STEP_COL, SHOW_COL):
         if rows and col not in rows[0]:
             errors.append(f'Line 1: missing column {col!r}')
 
@@ -81,6 +82,11 @@ def main(csv_path, out_path):
                     q.setdefault('serious', []).append(opts.index(w))
             if warn:
                 q['seriousStep'] = step
+            show = (r.get(SHOW_COL) or '').strip().upper()
+            if show == 'Y':
+                q['watch'] = True
+            elif show not in ('', 'N'):
+                errors.append(f'Line {i}: {SHOW_COL} should be Y or N, got {show!r}')
             b['questions'].append(q)
 
         elif row_type == 'Checklist Item Link':

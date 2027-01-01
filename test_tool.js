@@ -208,8 +208,8 @@ async function main() {
     // The least each event type must warn about. If a trigger is lost from the CSV, or its answer no longer matches,
     // these numbers fall and the build stops. Raise them when you add one.
     const LEAST = {
-      ultra: { medical: 6, safety: 1 }, hike: { medical: 6, safety: 1 },
-      mountaineering: { medical: 6, safety: 1, training: 1 }, skimo: { medical: 6, safety: 1, gear: 1 }
+      ultra: { medical: 8, safety: 2, environment: 2, gear: 1 }, hike: { medical: 8, safety: 2, environment: 2, gear: 1, terrain: 1 },
+      mountaineering: { medical: 8, safety: 2, environment: 2, gear: 5, terrain: 2, training: 1 }, skimo: { medical: 8, safety: 2, environment: 2, gear: 2, terrain: 2 }
     };
     for (const [type, least] of Object.entries(LEAST)) {
       const { dom, jsErrors } = loadDom(rawHtml);
@@ -244,7 +244,6 @@ async function main() {
       check(`${type}: a checkpoint with a serious answer is never "On track"`, offTrack);
       check(`${type}: that checkpoint comes first in the remediation plan`, cards);
       check(`${type}: scores are the same as before`, sameScore);
-      check(`${type}: no JS errors (${jsErrors.join('; ')})`, !jsErrors.length);
       if (type === 'ultra') {
         const ins = win.eval(`(()=>{ const a=getLiveAssessmentData(); const old=Object.assign({},a); delete old.sa;
           const g=(x,y)=>{ const h=harmonizeForCompare(x,y); return generateInsights(h.before,h.after); };
@@ -253,6 +252,19 @@ async function main() {
         check('Compare names a serious answer in the latest report, and reads older reports without one',
           now.insights[0].startsWith('Deal with this first') && now.stillWeak.length === 1 && !then.insights.some(i => i.startsWith('Deal with')));
       }
+      // Risky answers inside low scores: each marked question must show when it's the only poor answer, and none without one.
+      win.eval(`state.answers=CATEGORIES.map((c,i)=>getQuestions(i).map(()=>0)); render(false);`);
+      check(`${type}: no list of risky answers when there are none`, !doc.querySelector('.hidden-strip') && doc.querySelector('.tier-pill').textContent.includes('Low'));
+      const watched = JSON.parse(win.eval(`JSON.stringify(CATEGORIES.flatMap((c,ci)=>getQuestions(ci).flatMap((q,qi)=>{ if(!q.watch) return [];
+        const max=(q.naIndex!==undefined?q.naIndex:q.opts.length)-1, o=Math.ceil(max/2); return (q.serious||[]).includes(o) ? [] : [{ci,qi,o,answer:q.opts[o]}]; })))`));
+      let listed = watched.length >= 10;
+      for (const t of watched) {
+        win.eval(`state.answers=CATEGORIES.map((c,i)=>getQuestions(i).map(()=>0)); state.answers[${t.ci}][${t.qi}]=${t.o}; render(false);`);
+        const box = doc.querySelector('.hidden-strip');
+        if (!box || !box.textContent.includes(t.answer)) { listed = false; console.log('    not listed: ' + t.answer); }
+      }
+      check(`${type}: a risky answer inside a low score is listed`, listed);
+      check(`${type}: no JS errors (${jsErrors.join('; ')})`, !jsErrors.length);
       win.close();
     }
     const pdfText = await runPdfSmokeTest(rawHtml, null, null, w => w.eval("state.answers[CATEGORIES.findIndex(c=>c.id==='medical')][0]=2; render(false);"));

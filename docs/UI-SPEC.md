@@ -14,7 +14,7 @@ Describes the UI as built in `index.html`, `theme.css` and `theme.js`. Where thi
 |---|---|---|
 | Start (`hero`) | Set up the assessment | Event name with a race search, a card with the picked race's facts, date, event type (ultra, mountaineering, skimo, hike), first-event toggle; partner bar and coach card if a branded link is used |
 | Stepper (`stepper`) | Answer the ten categories | Sticky top bar with a live skyline (see below), one category's questions per step, single-choice options, "N/A" where a question allows it, learning links |
-| Results (`results`) | Show readiness and next steps | Coach card at top (branded links), overall tier, radar chart, skyline chart, per-category tier and remediation, PDF button |
+| Results (`results`) | Show readiness and next steps | Coach card at top (branded links), overall tier (or "Deal with this first" when there's a red answer), radar chart, skyline chart, per-category tier and remediation, a list of risky answers inside low scores, PDF button |
 | Compare (`compare`) | Before and after | Upload an earlier PDF, choose the after state (upload or the live session), side-by-side radar and insights, compare PDF |
 | Modals | Secondary content | License, learning resources, feedback form |
 

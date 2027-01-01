@@ -401,6 +401,11 @@
   }
   .item-link:hover{text-decoration-color:var(--accent);}
 
+  .hidden-strip{background:var(--mid-bg);border-left:4px solid var(--mid);border-radius:var(--radius-md);padding:18px 20px;margin:0 0 22px;}
+  .hidden-strip h3{font-size:17px;margin-bottom:6px;color:var(--mid-ink);}
+  .hidden-strip p{font-size:15px;margin:0 0 10px;}
+  .hidden-strip ul{margin:0;padding-left:18px;}
+  .hidden-strip li{font-size:15px;margin:0 0 10px;}
   .on-track-strip{
     background:var(--paper-2);border:1px solid var(--line-soft);
     padding:18px 22px;margin-bottom:56px;
@@ -684,6 +689,10 @@ const CATEGORIES = [
           {
             "text": "If you fall: don't panic, stand up quickly if you can, and ditch your pack if it keeps you down — it's better to lose the pack than your life. If the current takes you, float on your back with your feet downstream to protect against rocks. Cross at about a 45° downstream angle, facing upstream, shuffling with two points of contact",
             "url": ""
+          },
+          {
+            "text": "Mark the places where a slip could be fatal, and decide before you start what would keep you off them: wet or icy ground, wind, or a late hour",
+            "url": "https://www.nps.gov/yose/planyourvisit/halfdome.htm"
           }
         ]
       },
@@ -721,6 +730,14 @@ const CATEGORIES = [
           {
             "text": "If you fall: don't panic, stand up quickly if you can, and ditch your pack if it keeps you down — it's better to lose the pack than your life. If the current takes you, float on your back with your feet downstream to protect against rocks. Cross at about a 45° downstream angle, facing upstream, shuffling with two points of contact",
             "url": ""
+          },
+          {
+            "text": "Read the whole avalanche forecast that morning, and have a second plan that stays off, and out from under, slopes steeper than about 30 degrees",
+            "url": "https://utahavalanchecenter.org/blog/55720"
+          },
+          {
+            "text": "Mark each place where a slip, a cornice, a crevasse or falling rock could kill, and decide for each one: protection, time of day, distance from the edge, and what makes you turn back",
+            "url": "https://www.nps.gov/dena/planyourvisit/expeditionplanning.htm"
           }
         ]
       },
@@ -750,6 +767,14 @@ const CATEGORIES = [
           {
             "text": "Know the ski-specific rules: on a snow bridge, release ski safety straps and take your hands out of pole straps, and before entering open water remove your skis, wear boots, and loosen your pack straps so you can shed it",
             "url": "https://www.bushwalkingleadership.org.au/resource/river-crossings-techniques/"
+          },
+          {
+            "text": "Read the whole avalanche forecast that morning, and have a second plan that stays off, and out from under, slopes steeper than about 30 degrees",
+            "url": "https://utahavalanchecenter.org/blog/55720"
+          },
+          {
+            "text": "Mark each place where a slip, a cornice, a crevasse or falling rock could kill, and decide for each one: protection, time of day, distance from the edge, and what makes you turn back",
+            "url": "https://www.nps.gov/dena/planyourvisit/expeditionplanning.htm"
           }
         ]
       }
@@ -799,7 +824,8 @@ const CATEGORIES = [
             "Comfortable, with some practice",
             "A little rusty or untested",
             "Not confident, or never practiced"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "How prepared are you for fast-moving stream or river crossings on the course — scouting a safe spot, handling your vest and shoes, and having a rule for when you'd wait or turn back — given that in a race you often can't choose the time of day?",
@@ -810,7 +836,8 @@ const CATEGORIES = [
             "I haven't thought about stream or river crossings",
             "Not applicable — I've confirmed there are no stream or river crossings on this route"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "watch": true
         },
         {
           "q": "If your course crosses desert washes or canyon bottoms, how prepared are you for flash-flood water — watching the forecast for rain upstream (not just overhead), noting whether washes earlier on the course were running, and having a rule to stop and wait on high ground rather than cross moving water?",
@@ -821,7 +848,8 @@ const CATEGORIES = [
             "I haven't thought about flash floods",
             "Not applicable — the course has no washes, canyons or dry drainages"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "watch": true
         }
       ],
       "hike": [
@@ -868,7 +896,8 @@ const CATEGORIES = [
             "Comfortable, with some practice",
             "A little rusty or untested",
             "Not confident, or never practiced"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "How prepared are you for fast-moving stream or river crossings on the route — scouting a safe spot, handling your pack and footwear, and having a rule for when you'd wait or turn back?",
@@ -879,7 +908,22 @@ const CATEGORIES = [
             "I haven't thought about stream or river crossings",
             "Not applicable — I've confirmed there are no stream or river crossings on this route"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "watch": true
+        },
+        {
+          "q": "Is there a place on your route where a slip could kill you (a cliff edge, a narrow ridge, a steep slab or cables), and what's your plan for it?",
+          "opts": [
+            "No, I've checked, and there isn't one",
+            "Yes, I know where it is, and I'll stay off it if it's wet, icy, windy or late in the day",
+            "Yes, and I'd decide when I get there",
+            "There may be one, but I don't know where"
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Find those places on the map or in a guidebook, and decide what would keep you off them.",
+          "watch": true
         }
       ],
       "mountaineering": [
@@ -926,7 +970,8 @@ const CATEGORIES = [
             "Comfortable, with some practice",
             "A little rusty or untested",
             "Not confident, or never practiced"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "How prepared are you for stream and river crossings on the approach and descent — including cold, glacier- or snowmelt-fed water that can run higher later in the day — with a plan for scouting, timing, pack handling, and when to wait or turn back?",
@@ -937,7 +982,40 @@ const CATEGORIES = [
             "I haven't thought about stream or river crossings",
             "Not applicable — I've confirmed there are no stream or river crossings on this route"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "watch": true
+        },
+        {
+          "q": "If your route has snow slopes steeper than about 30 degrees, on it or above it, what does the avalanche forecast say and what does your plan do about it?",
+          "opts": [
+            "The danger is Low or Moderate, I've read the whole forecast, and I stay off the slopes it warns about",
+            "It's too early for that forecast, but I'll read it that morning and I have a second plan that avoids steep slopes",
+            "The danger is Considerable or higher, and I've changed the plan to stay off and out from under steep slopes",
+            "I haven't checked, or I can't find a forecast for the area",
+            "The danger is Considerable or higher, and my plan still goes on or under steep slopes",
+            "Not applicable: there are no snow slopes that steep on the route or above it"
+          ],
+          "naIndex": 5,
+          "serious": [
+            4
+          ],
+          "seriousStep": "Choose terrain that stays off, and out from under, slopes steeper than about 30 degrees until the danger drops. Knowing the slope, or skiing it one at a time, doesn't make it safe.",
+          "watch": true
+        },
+        {
+          "q": "Is there a place on your route where one slip, or something breaking above or beneath you, could kill you (steep ice or hard snow, a cliff below, a crevasse, a cornice, loose rock), and what's your plan for it?",
+          "opts": [
+            "No, I've checked, and the route avoids them",
+            "Yes, I know where it is, and we have a plan for it (rope or protection, time of day, distance from the edge, what makes us turn back)",
+            "Yes, and we'd rely on not slipping",
+            "There may be one, but I don't know exactly where"
+          ],
+          "serious": [
+            2,
+            3
+          ],
+          "seriousStep": "Find those places before you go. For each one, decide on a rope or other protection, the time of day, how far to stay from the edge, and what makes you turn back.",
+          "watch": true
         }
       ],
       "skimo": [
@@ -984,7 +1062,8 @@ const CATEGORIES = [
             "Comfortable, with some practice",
             "A little rusty or untested",
             "Not confident, or never practiced"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "How prepared are you for winter water hazards on the route — creeks hidden under snow, snow bridges, and open streams — including probing ahead, crossing one at a time, being ready to shed skis and pack, and knowing how you'd warm up if you got wet?",
@@ -995,7 +1074,40 @@ const CATEGORIES = [
             "I haven't thought about water under the snow",
             "Not applicable — I've confirmed the route has no stream crossings or snow-covered creeks"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "watch": true
+        },
+        {
+          "q": "If your route has snow slopes steeper than about 30 degrees, on it or above it, what does the avalanche forecast say and what does your plan do about it?",
+          "opts": [
+            "The danger is Low or Moderate, I've read the whole forecast, and I stay off the slopes it warns about",
+            "It's too early for that forecast, but I'll read it that morning and I have a second plan that avoids steep slopes",
+            "The danger is Considerable or higher, and I've changed the plan to stay off and out from under steep slopes",
+            "I haven't checked, or I can't find a forecast for the area",
+            "The danger is Considerable or higher, and my plan still goes on or under steep slopes",
+            "Not applicable: there are no snow slopes that steep on the route or above it"
+          ],
+          "naIndex": 5,
+          "serious": [
+            4
+          ],
+          "seriousStep": "Choose terrain that stays off, and out from under, slopes steeper than about 30 degrees until the danger drops. Knowing the slope, or skiing it one at a time, doesn't make it safe.",
+          "watch": true
+        },
+        {
+          "q": "Is there a place on your route where one slip, or something breaking above or beneath you, could kill you (steep ice or hard snow, a cliff below, a crevasse, a cornice, loose rock), and what's your plan for it?",
+          "opts": [
+            "No, I've checked, and the route avoids them",
+            "Yes, I know where it is, and we have a plan for it (rope or protection, time of day, distance from the edge, what makes us turn back)",
+            "Yes, and we'd rely on not slipping",
+            "There may be one, but I don't know exactly where"
+          ],
+          "serious": [
+            2,
+            3
+          ],
+          "seriousStep": "Find those places before you go. For each one, decide on a rope or other protection, the time of day, how far to stay from the edge, and what makes you turn back.",
+          "watch": true
         }
       ]
     }
@@ -1023,6 +1135,14 @@ const CATEGORIES = [
         {
           "text": "Pack a weather contingency plan for temperature swings, rain, or wind, and decide in advance the conditions at which you'll stop or turn back",
           "url": "https://trailrunner.com/trail-news/what-should-i-wear-how-to-layer-for-cold-weather-trail-runs/"
+        },
+        {
+          "text": "Check the forecast and official warnings for the highest part of your route the day before and again that morning, and write down what would make you change the day, take a lower route or not start",
+          "url": "https://www.nps.gov/subjects/healthandsafety/severe-weather-safety.htm"
+        },
+        {
+          "text": "If storms are possible, set the time you'll be off summits, ridges and open ground, and turn back at the first thunder",
+          "url": "https://www.nps.gov/yose/planyourvisit/lightning.htm"
         }
       ]
     },
@@ -1061,7 +1181,8 @@ const CATEGORIES = [
           "Some exposure and testing",
           "Minimal — a session or two",
           "None, and conditions could be extreme"
-        ]
+        ],
+        "watch": true
       },
       {
         "q": "How prepared are you for a sudden weather change: layers you'd actually wear, a way to warm up, and a point at which you'd stop or turn back?",
@@ -1070,7 +1191,39 @@ const CATEGORIES = [
           "Layers and a general plan, but no firm stop/turn-back point",
           "One setup packed, hoping for the best",
           "Haven't thought about it"
-        ]
+        ],
+        "watch": true
+      },
+      {
+        "q": "What do the forecast and any official warnings say for your dates (storm, high wind, extreme cold or heat, flooding or high rivers, wildfire), and what have you done about it?",
+        "opts": [
+          "Nothing dangerous is forecast, and I'll check again on the day",
+          "It's too early for a forecast, and I know what forecast would make me change or cancel",
+          "Something dangerous was forecast, and I've moved to a day or a route that it won't reach",
+          "I haven't checked",
+          "Something dangerous is forecast for when and where I'll be, and I'm still going"
+        ],
+        "serious": [
+          4
+        ],
+        "seriousStep": "Move the day, the route or the high point if you can. If it's a race, ask the organizers what they'll do about it, and decide now what would make you stop. If officials say to stay away, don't go. Being fast or fit won't make a forecast storm safe.",
+        "watch": true
+      },
+      {
+        "q": "If thunderstorms are possible, have you planned when you'll be off summits, ridges and open ground, and what you'll do if you hear thunder sooner?",
+        "opts": [
+          "Yes, I have a time to be down, and I turn back at the first thunder",
+          "I have a rough time, but no firm rule for thunder",
+          "I'd judge it when I see the clouds",
+          "Storms are possible and I have no plan",
+          "Not applicable: no thunderstorms are expected, or there's no high or open ground"
+        ],
+        "naIndex": 4,
+        "serious": [
+          3
+        ],
+        "seriousStep": "Set the time you'll be down by, and decide now that thunder means turning back.",
+        "watch": true
       }
     ]
   },
@@ -1104,6 +1257,10 @@ const CATEGORIES = [
           {
             "text": "If overnight, test your full shelter/sleep system in conditions close to what's expected",
             "url": "https://trainright.com/the-complete-ultramarathon-checklist-what-to-pack-for-race-day/"
+          },
+          {
+            "text": "Carry an emergency shelter and a warm, waterproof layer on you, not in a drop bag or the car, and get into them as soon as you have to stop",
+            "url": "https://www.nps.gov/articles/10essentials.htm"
           }
         ]
       },
@@ -1125,6 +1282,10 @@ const CATEGORIES = [
           {
             "text": "If overnight, test your full shelter/sleep system in conditions close to what's expected",
             "url": "https://trainright.com/the-complete-ultramarathon-checklist-what-to-pack-for-race-day/"
+          },
+          {
+            "text": "Carry an emergency shelter and a warm, waterproof layer on you, not in a drop bag or the car, and get into them as soon as you have to stop",
+            "url": "https://www.nps.gov/articles/10essentials.htm"
           }
         ]
       },
@@ -1154,6 +1315,14 @@ const CATEGORIES = [
           {
             "text": "If your route crosses glaciated terrain, carry a crevasse rescue kit and practice the rescue systems before you need them",
             "url": "https://www.rei.com/learn/expert-advice/crevasse-rescue-skills.html"
+          },
+          {
+            "text": "Carry an emergency shelter and a warm, waterproof layer on summit day too, not only as far as camp",
+            "url": "https://www.nps.gov/articles/10essentials.htm"
+          },
+          {
+            "text": "If there's avalanche terrain on the route or above it, make sure everyone has a transceiver, a shovel and a probe, and practice a search together",
+            "url": "https://avalanche.org/avalanche-tutorial/get-the-gear.php"
           }
         ]
       },
@@ -1187,6 +1356,10 @@ const CATEGORIES = [
           {
             "text": "Run a timed transceiver, probe, and shovel rescue drill with your partner this season, then repeat it",
             "url": "https://www.usaskimo.org/what-to-expect-in-your-first-skimo-race/"
+          },
+          {
+            "text": "Carry an emergency shelter and a warm, waterproof layer on you, not in a drop bag or the car, and get into them as soon as you have to stop",
+            "url": "https://www.nps.gov/articles/10essentials.htm"
           }
         ]
       }
@@ -1238,7 +1411,8 @@ const CATEGORIES = [
             "Not tested at all, and it's likely I'll be out after dark",
             "Not applicable — my event won't require moving after dark"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "watch": true
         },
         {
           "q": "If your event spans multiple days or nights, is your shelter and sleep system (tent, bag or quilt, pad) tested and adequate for expected conditions?",
@@ -1249,7 +1423,24 @@ const CATEGORIES = [
             "No shelter/sleep system sorted yet, and I'll need one",
             "Not applicable — my event is single-day with no overnight stops"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "watch": true
+        },
+        {
+          "q": "If you had to stop for hours in the worst weather you could meet (hurt, lost or waiting for rescue), what would keep you warm and dry?",
+          "opts": [
+            "An emergency shelter (bivy, tarp or tent) and warm, waterproof layers, all with me",
+            "Warm and waterproof layers with me, and a foil blanket at most",
+            "A light jacket, or my warm kit would be somewhere else (a drop bag, the hut or the car)",
+            "Nothing beyond what I'd be moving in",
+            "Not applicable: mild weather, and staffed help is always close"
+          ],
+          "naIndex": 4,
+          "serious": [
+            3
+          ],
+          "seriousStep": "Carry an emergency shelter and a warm, waterproof layer on you. You cool down fast once you stop.",
+          "watch": true
         }
       ],
       "hike": [
@@ -1298,7 +1489,8 @@ const CATEGORIES = [
             "Not tested at all, and it's likely I'll be out after dark",
             "Not applicable — my event won't require moving after dark"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "watch": true
         },
         {
           "q": "If your event spans multiple days or nights, is your shelter and sleep system (tent, bag or quilt, pad) tested and adequate for expected conditions?",
@@ -1309,7 +1501,24 @@ const CATEGORIES = [
             "No shelter/sleep system sorted yet, and I'll need one",
             "Not applicable — my event is single-day with no overnight stops"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "watch": true
+        },
+        {
+          "q": "If you had to stop for hours in the worst weather you could meet (hurt, lost or waiting for rescue), what would keep you warm and dry?",
+          "opts": [
+            "An emergency shelter (bivy, tarp or tent) and warm, waterproof layers, all with me",
+            "Warm and waterproof layers with me, and a foil blanket at most",
+            "A light jacket, or my warm kit would be somewhere else (a drop bag, the hut or the car)",
+            "Nothing beyond what I'd be moving in",
+            "Not applicable: mild weather, and staffed help is always close"
+          ],
+          "naIndex": 4,
+          "serious": [
+            3
+          ],
+          "seriousStep": "Carry an emergency shelter and a warm, waterproof layer on you. You cool down fast once you stop.",
+          "watch": true
         }
       ],
       "mountaineering": [
@@ -1320,7 +1529,12 @@ const CATEGORIES = [
             "Mostly — a couple items still need attention",
             "I've glanced at the list but haven't packed",
             "I haven't worked out what technical gear this route requires"
-          ]
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Find out what this route needs in today's conditions before you go. Ask the rangers or a guide.",
+          "watch": true
         },
         {
           "q": "Are you genuinely competent with your technical gear — ice axe self-arrest, crampon technique, rope systems — not just carrying it?",
@@ -1329,7 +1543,12 @@ const CATEGORIES = [
             "Comfortable with most of it",
             "Only briefly practiced, or just one or two skills",
             "No — this is gear I haven't practiced with"
-          ]
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Learn to use your ice axe and crampons with a guide or on a course, on a safe slope, before you go onto steep snow.",
+          "watch": true
         },
         {
           "q": "Are your mountaineering boots broken in and properly fitted to your crampons (no heel lift, secure fit)?",
@@ -1359,7 +1578,7 @@ const CATEGORIES = [
           ]
         },
         {
-          "q": "If your route involves glacier travel or crevasse hazard, do you have crevasse rescue gear and know how to use it?",
+          "q": "If your route involves glacier travel or crevasse hazard, do you (or a guide roped up with you) have crevasse rescue gear and know how to use it?",
           "opts": [
             "Yes, gear packed and I'm practiced with the systems",
             "Gear packed, but rescue systems are rusty",
@@ -1367,7 +1586,43 @@ const CATEGORIES = [
             "No crevasse rescue plan despite the hazard",
             "Not applicable — no glacier travel or crevasse hazard on this route"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "serious": [
+            2,
+            3
+          ],
+          "seriousStep": "Practice roped glacier travel and crevasse rescue with your party, or go with a guide, before you go onto a crevassed glacier.",
+          "watch": true
+        },
+        {
+          "q": "If you had to stop for hours or overnight in the worst weather you could meet (hurt, lost or waiting for rescue), what would keep you warm and dry?",
+          "opts": [
+            "An emergency shelter (bivy, tarp or tent) and warm, waterproof layers, all with me",
+            "Warm and waterproof layers with me, and a foil blanket at most",
+            "A light jacket, or my warm kit would be somewhere else (at camp, the hut or the car)",
+            "Nothing beyond what I'd be moving in"
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Carry an emergency shelter and a warm, waterproof layer on you. You cool down fast once you stop.",
+          "watch": true
+        },
+        {
+          "q": "If your route crosses or passes under avalanche terrain, does everyone in the party carry a transceiver (switched on), a shovel and a probe, and have you practiced with them together?",
+          "opts": [
+            "Yes, everyone has all three, and we've practiced together this season",
+            "Everyone has all three, but we haven't practiced together",
+            "Not all of us, because the avalanche center, rangers or guides say the danger there is low right now",
+            "At least one of us is missing something, and we're going anyway",
+            "Not applicable: no avalanche terrain on the route or above it"
+          ],
+          "naIndex": 4,
+          "serious": [
+            3
+          ],
+          "seriousStep": "Get a transceiver, a shovel and a probe for everyone and practice together, or choose a route with no avalanche terrain.",
+          "watch": true
         }
       ],
       "skimo": [
@@ -1427,7 +1682,8 @@ const CATEGORIES = [
           "serious": [
             3
           ],
-          "seriousStep": "Take an avalanche course and practice with this gear before you go into avalanche terrain."
+          "seriousStep": "Take an avalanche course and practice with this gear before you go into avalanche terrain.",
+          "watch": true
         },
         {
           "q": "Have you practiced a full companion-rescue search (transceiver, probe, shovel) with your partner this season, including under time pressure?",
@@ -1436,7 +1692,24 @@ const CATEGORIES = [
             "Yes, but not this season or not timed",
             "Once, as a walk-through only",
             "Never"
-          ]
+          ],
+          "watch": true
+        },
+        {
+          "q": "If you had to stop for hours in the worst weather you could meet (hurt, lost or waiting for rescue), what would keep you warm and dry?",
+          "opts": [
+            "An emergency shelter (bivy, tarp or tent) and warm, waterproof layers, all with me",
+            "Warm and waterproof layers with me, and a foil blanket at most",
+            "A light jacket, or my warm kit would be somewhere else (a drop bag, the hut or the car)",
+            "Nothing beyond what I'd be moving in",
+            "Not applicable: mild weather, and staffed help is always close"
+          ],
+          "naIndex": 4,
+          "serious": [
+            3
+          ],
+          "seriousStep": "Carry an emergency shelter and a warm, waterproof layer on you. You cool down fast once you stop.",
+          "watch": true
         }
       ]
     }
@@ -1833,7 +2106,8 @@ const CATEGORIES = [
             "I've done a few overnights, but not a lot",
             "I've only day-hiked, never spent a night on trail",
             "This would be my first time hiking overnight at all"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "Have you trained hiking with a fully loaded pack — matching your actual trip weight — not just an empty or lightly-loaded one?",
@@ -1860,7 +2134,8 @@ const CATEGORIES = [
             "Mostly, though it has some remote or technical sections",
             "It's fairly remote or complex for a first attempt",
             "Haven't thought about how the route matches my experience"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "Have you planned and budgeted for the full trip — resupply costs, lodging or permits, gear, and an emergency buffer?",
@@ -1981,7 +2256,8 @@ const CATEGORIES = [
             "Some instruction, but not comprehensive",
             "Self-taught from videos/reading only",
             "No technical training at all"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "Is your planned objective appropriately scoped for a first attempt — a non-technical peak within your current skill level, not the hardest option available?",
@@ -1990,7 +2266,8 @@ const CATEGORIES = [
             "Mostly, though it has some harder sections",
             "It's fairly ambitious for a first attempt",
             "Haven't really thought about how it matches my skill level"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "If your route crosses avalanche terrain, do you have avalanche safety training (like AIARE Level 1) and real competency with a beacon, shovel, and probe?",
@@ -2012,7 +2289,8 @@ const CATEGORIES = [
             "Partner is less experienced than me, or vice versa",
             "Going with people I haven't climbed with before",
             "Planning to go solo on terrain that really calls for a partner"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "Do you have a clear, pre-decided turnaround plan and the discipline to use it, regardless of how close you are to the summit?",
@@ -2021,7 +2299,8 @@ const CATEGORIES = [
             "General idea, nothing specific",
             "No real plan — I'll decide in the moment",
             "I tend to push on regardless of warning signs"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "Do you have wilderness first aid training (yours or a partner's), given how far this objective may be from professional help?",
@@ -2123,7 +2402,8 @@ const CATEGORIES = [
             "Reasonably comfortable, some terrain still challenges me",
             "Mostly a groomed-run skier so far",
             "Not confident off-piste at all"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "Have you trained and practiced on your actual race gear — skis, boots, bindings — rather than planning to use it for the first time on race day?",
@@ -2263,6 +2543,14 @@ const CATEGORIES = [
           {
             "text": "Learn the early signs of AMS, HAPE, and HACE, and decide beforehand that descent (or dropping out) is the response — go lower until symptoms resolve, don't push on",
             "url": "https://www.aafp.org/afp/2020/0415/p505.html"
+          },
+          {
+            "text": "Check yourself on the morning: with a headache, nausea, cough or poor balance at altitude, don't go higher. With chest pain, fainting or unusual breathlessness, don't start, and get medical help",
+            "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html"
+          },
+          {
+            "text": "If you have diabetes, asthma, epilepsy or a severe allergy, write a plan for a bad day with your doctor, carry it, and go through it with whoever is with you",
+            "url": "https://blogs.cdc.gov/publichealthmatters/2019/05/asthma-plans/"
           }
         ]
       },
@@ -2296,6 +2584,14 @@ const CATEGORIES = [
           {
             "text": "Build a gradual ascent profile — limit gains in sleeping altitude and add rest days — instead of a fast one-day push to a high camp",
             "url": "https://www.aafp.org/afp/2020/0415/p505.html"
+          },
+          {
+            "text": "Check yourself on the morning: with a headache, nausea, cough or poor balance at altitude, don't go higher. With chest pain, fainting or unusual breathlessness, don't start, and get medical help",
+            "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html"
+          },
+          {
+            "text": "If you have diabetes, asthma, epilepsy or a severe allergy, write a plan for a bad day with your doctor, carry it, and go through it with whoever is with you",
+            "url": "https://blogs.cdc.gov/publichealthmatters/2019/05/asthma-plans/"
           }
         ]
       },
@@ -2329,6 +2625,14 @@ const CATEGORIES = [
           {
             "text": "Build a gradual ascent profile — limit gains in sleeping altitude and add rest days — instead of a fast one-day push to a high camp",
             "url": "https://www.aafp.org/afp/2020/0415/p505.html"
+          },
+          {
+            "text": "Check yourself on the morning: with a headache, nausea, cough or poor balance at altitude, don't go higher. With chest pain, fainting or unusual breathlessness, don't start, and get medical help",
+            "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html"
+          },
+          {
+            "text": "If you have diabetes, asthma, epilepsy or a severe allergy, write a plan for a bad day with your doctor, carry it, and go through it with whoever is with you",
+            "url": "https://blogs.cdc.gov/publichealthmatters/2019/05/asthma-plans/"
           }
         ]
       },
@@ -2358,6 +2662,14 @@ const CATEGORIES = [
           {
             "text": "Learn the early signs of AMS, HAPE, and HACE, and decide beforehand that descent (or dropping out) is the response — go lower until symptoms resolve, don't push on",
             "url": "https://www.aafp.org/afp/2020/0415/p505.html"
+          },
+          {
+            "text": "Check yourself on the morning: with a headache, nausea, cough or poor balance at altitude, don't go higher. With chest pain, fainting or unusual breathlessness, don't start, and get medical help",
+            "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html"
+          },
+          {
+            "text": "If you have diabetes, asthma, epilepsy or a severe allergy, write a plan for a bad day with your doctor, carry it, and go through it with whoever is with you",
+            "url": "https://blogs.cdc.gov/publichealthmatters/2019/05/asthma-plans/"
           }
         ]
       }
@@ -2455,7 +2767,37 @@ const CATEGORIES = [
             "Haven't thought about it",
             "Not applicable — this stays below about 8,000 ft (2,500 m)"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "watch": true
+        },
+        {
+          "q": "Do you have a symptom now that could mean trouble (headache, nausea, cough or poor balance at altitude, or chest pain, fainting or unusual breathlessness anywhere)?",
+          "opts": [
+            "No, and I've decided not to start or go higher if one shows up",
+            "I had one, and it has fully gone or a doctor has checked it",
+            "No, and I haven't thought about what I'd do if one showed up",
+            "Yes, and I plan to go anyway"
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Don't start or go higher with it. For chest pain, fainting or trouble breathing, get medical help now. For altitude symptoms, stay where you are until they're gone, and go down if they get worse.",
+          "watch": true
+        },
+        {
+          "q": "If you have a condition that can turn serious quickly (diabetes, asthma, epilepsy, a severe allergy), do you have a written plan for a bad day, when you're sick or your usual medicine doesn't work, and does someone with you know it?",
+          "opts": [
+            "Yes, it's written with my doctor, I carry it, and someone with me knows when to call for help",
+            "I know what I'd do, but it isn't written down, or nobody with me knows it",
+            "I manage well day to day, but I haven't planned for a bad day",
+            "Not applicable: I have no condition like that"
+          ],
+          "naIndex": 3,
+          "serious": [
+            2
+          ],
+          "seriousStep": "Ask your doctor for a written plan that says when to stop and when to call for help, and go through it with whoever will be with you.",
+          "watch": true
         }
       ],
       "hike": [
@@ -2550,7 +2892,8 @@ const CATEGORIES = [
             "Haven't discussed it, or I'm going solo with no plan",
             "Not applicable — this stays below about 8,000 ft (2,500 m)"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "watch": true
         },
         {
           "q": "Does your itinerary build altitude gradually (limiting how much higher you sleep each day, with rest days), or does it go up quickly?",
@@ -2561,7 +2904,37 @@ const CATEGORIES = [
             "A one-day ascent to a sleeping altitude above about 11,500 ft (3,500 m)",
             "Not applicable — this stays below about 8,000 ft (2,500 m)"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "watch": true
+        },
+        {
+          "q": "Do you have a symptom now that could mean trouble (headache, nausea, cough or poor balance at altitude, or chest pain, fainting or unusual breathlessness anywhere)?",
+          "opts": [
+            "No, and I've decided not to start or go higher if one shows up",
+            "I had one, and it has fully gone or a doctor has checked it",
+            "No, and I haven't thought about what I'd do if one showed up",
+            "Yes, and I plan to go anyway"
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Don't start or go higher with it. For chest pain, fainting or trouble breathing, get medical help now. For altitude symptoms, stay where you are until they're gone, and go down if they get worse.",
+          "watch": true
+        },
+        {
+          "q": "If you have a condition that can turn serious quickly (diabetes, asthma, epilepsy, a severe allergy), do you have a written plan for a bad day, when you're sick or your usual medicine doesn't work, and does someone with you know it?",
+          "opts": [
+            "Yes, it's written with my doctor, I carry it, and someone with me knows when to call for help",
+            "I know what I'd do, but it isn't written down, or nobody with me knows it",
+            "I manage well day to day, but I haven't planned for a bad day",
+            "Not applicable: I have no condition like that"
+          ],
+          "naIndex": 3,
+          "serious": [
+            2
+          ],
+          "seriousStep": "Ask your doctor for a written plan that says when to stop and when to call for help, and go through it with whoever will be with you.",
+          "watch": true
         }
       ],
       "mountaineering": [
@@ -2652,7 +3025,8 @@ const CATEGORIES = [
             "Agreed in general, but not on specific triggers or who decides",
             "We'd decide on the day",
             "Haven't discussed it, or I'm going solo with no plan"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "Does your itinerary build altitude gradually (limiting how much higher you sleep each day, with rest days), or does it go up quickly?",
@@ -2661,7 +3035,37 @@ const CATEGORIES = [
             "Fairly gradual, but with little slack if anyone feels unwell",
             "Fast — big jumps in sleeping altitude with few or no rest days",
             "A one-day ascent to a sleeping altitude above about 11,500 ft (3,500 m)"
-          ]
+          ],
+          "watch": true
+        },
+        {
+          "q": "Do you have a symptom now that could mean trouble (headache, nausea, cough or poor balance at altitude, or chest pain, fainting or unusual breathlessness anywhere)?",
+          "opts": [
+            "No, and I've decided not to start or go higher if one shows up",
+            "I had one, and it has fully gone or a doctor has checked it",
+            "No, and I haven't thought about what I'd do if one showed up",
+            "Yes, and I plan to go anyway"
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Don't start or go higher with it. For chest pain, fainting or trouble breathing, get medical help now. For altitude symptoms, stay where you are until they're gone, and go down if they get worse.",
+          "watch": true
+        },
+        {
+          "q": "If you have a condition that can turn serious quickly (diabetes, asthma, epilepsy, a severe allergy), do you have a written plan for a bad day, when you're sick or your usual medicine doesn't work, and does someone with you know it?",
+          "opts": [
+            "Yes, it's written with my doctor, I carry it, and someone with me knows when to call for help",
+            "I know what I'd do, but it isn't written down, or nobody with me knows it",
+            "I manage well day to day, but I haven't planned for a bad day",
+            "Not applicable: I have no condition like that"
+          ],
+          "naIndex": 3,
+          "serious": [
+            2
+          ],
+          "seriousStep": "Ask your doctor for a written plan that says when to stop and when to call for help, and go through it with whoever will be with you.",
+          "watch": true
         }
       ],
       "skimo": [
@@ -2756,7 +3160,37 @@ const CATEGORIES = [
             "Haven't thought about it",
             "Not applicable — this stays below about 8,000 ft (2,500 m)"
           ],
-          "naIndex": 4
+          "naIndex": 4,
+          "watch": true
+        },
+        {
+          "q": "Do you have a symptom now that could mean trouble (headache, nausea, cough or poor balance at altitude, or chest pain, fainting or unusual breathlessness anywhere)?",
+          "opts": [
+            "No, and I've decided not to start or go higher if one shows up",
+            "I had one, and it has fully gone or a doctor has checked it",
+            "No, and I haven't thought about what I'd do if one showed up",
+            "Yes, and I plan to go anyway"
+          ],
+          "serious": [
+            3
+          ],
+          "seriousStep": "Don't start or go higher with it. For chest pain, fainting or trouble breathing, get medical help now. For altitude symptoms, stay where you are until they're gone, and go down if they get worse.",
+          "watch": true
+        },
+        {
+          "q": "If you have a condition that can turn serious quickly (diabetes, asthma, epilepsy, a severe allergy), do you have a written plan for a bad day, when you're sick or your usual medicine doesn't work, and does someone with you know it?",
+          "opts": [
+            "Yes, it's written with my doctor, I carry it, and someone with me knows when to call for help",
+            "I know what I'd do, but it isn't written down, or nobody with me knows it",
+            "I manage well day to day, but I haven't planned for a bad day",
+            "Not applicable: I have no condition like that"
+          ],
+          "naIndex": 3,
+          "serious": [
+            2
+          ],
+          "seriousStep": "Ask your doctor for a written plan that says when to stop and when to call for help, and go through it with whoever will be with you.",
+          "watch": true
         }
       ]
     }
@@ -2809,6 +3243,10 @@ const CATEGORIES = [
           {
             "text": "Read what wilderness first aid training covers, from basic WFA to the 80-hour WFR",
             "url": "https://backcountryaccess.com/en-fr/blog/p/why-take-wilderness-first-aid-course"
+          },
+          {
+            "text": "Carry a satellite messenger or beacon on your body where there's no phone signal, and make sure someone with you can use it",
+            "url": "https://avalanche.org/avalanche-encyclopedia/human/gear/personal-locating-beacon-satellite-messengers/"
           }
         ]
       },
@@ -2854,6 +3292,10 @@ const CATEGORIES = [
           {
             "text": "Read what wilderness first aid training covers, from basic WFA to the 80-hour WFR",
             "url": "https://backcountryaccess.com/en-fr/blog/p/why-take-wilderness-first-aid-course"
+          },
+          {
+            "text": "Carry a satellite messenger or beacon on your body where there's no phone signal, and make sure someone with you can use it",
+            "url": "https://avalanche.org/avalanche-encyclopedia/human/gear/personal-locating-beacon-satellite-messengers/"
           }
         ]
       },
@@ -2899,6 +3341,10 @@ const CATEGORIES = [
           {
             "text": "Read what wilderness first aid training covers, from basic WFA to the 80-hour WFR",
             "url": "https://backcountryaccess.com/en-fr/blog/p/why-take-wilderness-first-aid-course"
+          },
+          {
+            "text": "Carry a satellite messenger or beacon on your body where there's no phone signal, and make sure someone with you can use it",
+            "url": "https://avalanche.org/avalanche-encyclopedia/human/gear/personal-locating-beacon-satellite-messengers/"
           }
         ]
       },
@@ -2944,6 +3390,10 @@ const CATEGORIES = [
           {
             "text": "Read what wilderness first aid training covers, from basic WFA to the 80-hour WFR",
             "url": "https://backcountryaccess.com/en-fr/blog/p/why-take-wilderness-first-aid-course"
+          },
+          {
+            "text": "Carry a satellite messenger or beacon on your body where there's no phone signal, and make sure someone with you can use it",
+            "url": "https://avalanche.org/avalanche-encyclopedia/human/gear/personal-locating-beacon-satellite-messengers/"
           }
         ]
       }
@@ -2963,7 +3413,8 @@ const CATEGORIES = [
           "serious": [
             3
           ],
-          "seriousStep": "Give someone your route, and the time to call for help if they haven't heard from you."
+          "seriousStep": "Give someone your route, and the time to call for help if they haven't heard from you.",
+          "watch": true
         },
         {
           "q": "Do you know where to find medical help — on-course aid stations and EMS, plus the nearest hospital or urgent care off-course — and the event's emergency contact number, if any?",
@@ -2992,7 +3443,8 @@ const CATEGORIES = [
             "Somewhat familiar",
             "Vague idea",
             "Not familiar at all"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "For remote sections of the route, do you have a backup navigation/communication plan (map, charged phone, whistle, PLB)?",
@@ -3001,7 +3453,8 @@ const CATEGORIES = [
             "Partially equipped",
             "Relying only on trail markings/signage",
             "No backup plan"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "Do you know what to do if you or someone with you needs emergency help mid-event?",
@@ -3010,7 +3463,8 @@ const CATEGORIES = [
             "Roughly",
             "Not really",
             "No idea"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "How familiar are you with serious exertion-related conditions (rhabdomyolysis, hyperthermia, hypothermia, hypernatremia, hyponatremia, etc.) and exactly what to do if you or someone with you starts showing symptoms?",
@@ -3020,6 +3474,22 @@ const CATEGORIES = [
             "Vague general awareness — wouldn't know the exact steps",
             "Not familiar with these at all"
           ]
+        },
+        {
+          "q": "Where there's no phone signal, how would you call for help if you were hurt?",
+          "opts": [
+            "With a satellite messenger, beacon or satellite phone that I carry on my body, and someone else knows how to use it",
+            "With a device that someone else has, or that's in a pack or on a sled I could be separated from",
+            "I'd rely on other people passing, or on race staff finding me",
+            "I'd have no way to call for help",
+            "Not applicable: there's a phone signal the whole way, or staffed points close together"
+          ],
+          "naIndex": 4,
+          "serious": [
+            3
+          ],
+          "seriousStep": "Carry a satellite messenger or beacon on your body, and show someone with you how to use it.",
+          "watch": true
         }
       ],
       "hike": [
@@ -3034,7 +3504,8 @@ const CATEGORIES = [
           "serious": [
             3
           ],
-          "seriousStep": "Give someone your route, and the time to call for help if they haven't heard from you."
+          "seriousStep": "Give someone your route, and the time to call for help if they haven't heard from you.",
+          "watch": true
         },
         {
           "q": "Do you know where to find help along your route — ranger stations or land-management offices, the trailheads and road crossings you could evacuate from, and the nearest hospital — and have the emergency numbers saved?",
@@ -3061,7 +3532,8 @@ const CATEGORIES = [
             "Somewhat familiar",
             "Vague idea",
             "Not familiar at all"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "For remote sections of the route, do you have a backup navigation/communication plan (map, charged phone, whistle, PLB)?",
@@ -3070,7 +3542,8 @@ const CATEGORIES = [
             "Partially equipped",
             "Relying only on trail markings/signage",
             "No backup plan"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "Do you know what to do if you or someone with you needs emergency help mid-hike?",
@@ -3079,7 +3552,8 @@ const CATEGORIES = [
             "Roughly",
             "Not really",
             "No idea"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "How familiar are you with serious exertion-related conditions (rhabdomyolysis, hyperthermia, hypothermia, hypernatremia, hyponatremia, etc.) and exactly what to do if you or someone with you starts showing symptoms?",
@@ -3089,6 +3563,22 @@ const CATEGORIES = [
             "Vague general awareness — wouldn't know the exact steps",
             "Not familiar with these at all"
           ]
+        },
+        {
+          "q": "Where there's no phone signal, how would you call for help if you were hurt?",
+          "opts": [
+            "With a satellite messenger, beacon or satellite phone that I carry on my body, and someone else knows how to use it",
+            "With a device that someone else has, or that's in a pack or on a sled I could be separated from",
+            "I'd rely on other people passing, or on race staff finding me",
+            "I'd have no way to call for help",
+            "Not applicable: there's a phone signal the whole way, or staffed points close together"
+          ],
+          "naIndex": 4,
+          "serious": [
+            3
+          ],
+          "seriousStep": "Carry a satellite messenger or beacon on your body, and show someone with you how to use it.",
+          "watch": true
         }
       ],
       "mountaineering": [
@@ -3103,7 +3593,8 @@ const CATEGORIES = [
           "serious": [
             3
           ],
-          "seriousStep": "Give someone your route, and the time to call for help if they haven't heard from you."
+          "seriousStep": "Give someone your route, and the time to call for help if they haven't heard from you.",
+          "watch": true
         },
         {
           "q": "Do you know where to find help near your objective — whether rangers or a patrol cover the route, the nearest ranger station and trailhead, local search and rescue, and the nearest hospital — and have the emergency numbers saved?",
@@ -3130,7 +3621,8 @@ const CATEGORIES = [
             "Somewhat familiar",
             "Vague idea",
             "Not familiar at all"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "For remote sections of the route, do you have a backup navigation/communication plan (map, charged phone, whistle, PLB)?",
@@ -3139,7 +3631,8 @@ const CATEGORIES = [
             "Partially equipped",
             "Relying only on trail markings/signage",
             "No backup plan"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "Do you know what to do if you or someone with you needs emergency help mid-climb?",
@@ -3148,7 +3641,8 @@ const CATEGORIES = [
             "Roughly",
             "Not really",
             "No idea"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "How familiar are you with serious exertion-related conditions (rhabdomyolysis, hyperthermia, hypothermia, hypernatremia, hyponatremia, etc.) and exactly what to do if you or someone with you starts showing symptoms?",
@@ -3158,6 +3652,22 @@ const CATEGORIES = [
             "Vague general awareness — wouldn't know the exact steps",
             "Not familiar with these at all"
           ]
+        },
+        {
+          "q": "Where there's no phone signal, how would you call for help if you were hurt?",
+          "opts": [
+            "With a satellite messenger, beacon or satellite phone that I carry on my body, and someone else knows how to use it",
+            "With a device that someone else has, or that's in a pack or on a sled I could be separated from",
+            "I'd rely on other people passing, or on race staff finding me",
+            "I'd have no way to call for help",
+            "Not applicable: there's a phone signal the whole way, or staffed points close together"
+          ],
+          "naIndex": 4,
+          "serious": [
+            3
+          ],
+          "seriousStep": "Carry a satellite messenger or beacon on your body, and show someone with you how to use it.",
+          "watch": true
         }
       ],
       "skimo": [
@@ -3174,7 +3684,8 @@ const CATEGORIES = [
           "serious": [
             3
           ],
-          "seriousStep": "Give someone your route, and the time to call for help if they haven't heard from you."
+          "seriousStep": "Give someone your route, and the time to call for help if they haven't heard from you.",
+          "watch": true
         },
         {
           "q": "Do you know where to find medical help — on-course aid stations and EMS, plus the nearest hospital or urgent care off-course — and the event's emergency contact number, if any?",
@@ -3203,7 +3714,8 @@ const CATEGORIES = [
             "Somewhat familiar",
             "Vague idea",
             "Not familiar at all"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "For remote sections of the route, do you have a backup navigation/communication plan (map, charged phone, whistle, PLB)?",
@@ -3212,7 +3724,8 @@ const CATEGORIES = [
             "Partially equipped",
             "Relying only on trail markings/signage",
             "No backup plan"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "Do you know what to do if you or someone with you needs emergency help mid-race or mid-tour?",
@@ -3221,7 +3734,8 @@ const CATEGORIES = [
             "Roughly",
             "Not really",
             "No idea"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "How familiar are you with serious exertion-related conditions (rhabdomyolysis, hyperthermia, hypothermia, hypernatremia, hyponatremia, etc.) and exactly what to do if you or someone with you starts showing symptoms?",
@@ -3231,6 +3745,22 @@ const CATEGORIES = [
             "Vague general awareness — wouldn't know the exact steps",
             "Not familiar with these at all"
           ]
+        },
+        {
+          "q": "Where there's no phone signal, how would you call for help if you were hurt?",
+          "opts": [
+            "With a satellite messenger, beacon or satellite phone that I carry on my body, and someone else knows how to use it",
+            "With a device that someone else has, or that's in a pack or on a sled I could be separated from",
+            "I'd rely on other people passing, or on race staff finding me",
+            "I'd have no way to call for help",
+            "Not applicable: there's a phone signal the whole way, or staffed points close together"
+          ],
+          "naIndex": 4,
+          "serious": [
+            3
+          ],
+          "seriousStep": "Carry a satellite messenger or beacon on your body, and show someone with you how to use it.",
+          "watch": true
         }
       ]
     }
@@ -3391,7 +3921,8 @@ const CATEGORIES = [
             "Generally familiar",
             "Only vaguely aware",
             "Not familiar at all"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "Do you have a communication/check-in plan with anyone supporting you?",
@@ -3429,7 +3960,8 @@ const CATEGORIES = [
             "Generally familiar",
             "Only vaguely aware",
             "Not familiar at all"
-          ]
+          ],
+          "watch": true
         },
         {
           "q": "Do you have a communication/check-in plan with anyone supporting you?",
@@ -3533,7 +4065,8 @@ const CATEGORIES = [
           "Roughly in mind",
           "Not really thought about it",
           "No"
-        ]
+        ],
+        "watch": true
       },
       {
         "q": "Have you practiced specific strategies for the mental low points of a long effort (night hours, low-motivation stretches) in training or past races?",
@@ -4146,7 +4679,7 @@ function getResources(ci){
    Simple scheme: 1.0, 1.1, 1.2... bump the first number only
    for a major overhaul (e.g. a whole new category).
 ========================================================= */
-const QUESTIONNAIRE_VERSION = '3.3';
+const QUESTIONNAIRE_VERSION = '3.4';
 
 /* =========================================================
    LICENSE
@@ -4262,6 +4795,7 @@ function generatePDF(){
   const flagged = new Set(serious.map(s=>s.id));
   const needsWork = sorted.filter(c=>flagged.has(c.id)).concat(sorted.filter(c=>c.score>=34 && !flagged.has(c.id)));
   const onTrack = sorted.filter(c=>c.score<34 && !flagged.has(c.id));
+  const hidden = hiddenAnswers(new Set(onTrack.map(c=>c.id)));
   const phaseLabel = phaseCopy(state.phase).short;
   const dText = daysUntilText(state.eventDate);
   const dateStr = state.eventDate ? new Date(state.eventDate+'T00:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) : '';
@@ -4395,6 +4929,20 @@ function generatePDF(){
     });
     y += 10;
   });
+
+  // ---- risky answers inside low scores ----
+  if(hidden.length){
+    sectionHeader(HIDDEN_TITLE, HIDDEN_INTRO);
+    doc.setFontSize(9.5);
+    hidden.forEach(h=>{
+      const lines = doc.splitTextToSize(`${h.name}: ${h.q}`, contentW-12).concat(doc.splitTextToSize(`You answered: ${h.answer}`, contentW-12));
+      ensureSpace(lines.length*12 + 8);
+      doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(PDF_COLORS.ink);
+      lines.forEach((l,i)=> doc.text(l, margin+12, y + i*12));
+      y += lines.length*12 + 8;
+    });
+    y += 8;
+  }
 
   // ---- on track ----
   if(onTrack.length){
@@ -5311,6 +5859,24 @@ function seriousAnswers(){
   }));
   return out;
 }
+// An average can hide one risky answer among several good ones. The CSV marks the questions where a single poor
+// answer is a danger by itself (Show If Risky). Inside checkpoints that scored Low, an answer halfway up the scale or
+// more on one of those is listed on the results page. It changes no score.
+function hiddenAnswers(onTrackIds){
+  const out = [];
+  CATEGORIES.forEach((c,ci)=>{
+    if(!onTrackIds.has(c.id)) return;
+    getQuestions(ci).forEach((q,qi)=>{
+      const idx = state.answers[ci][qi];
+      if(!q.watch || idx === q.naIndex) return;
+      const max = q.naIndex !== undefined ? q.naIndex - 1 : q.opts.length - 1;
+      if(idx/max >= 0.5) out.push({id:c.id, name:c.name, q:q.q, answer:q.opts[idx]});
+    });
+  });
+  return out;
+}
+const HIDDEN_TITLE = 'Risky answers inside low scores';
+const HIDDEN_INTRO = 'These checkpoints scored Low because most of their answers were good. Each of these answers is a risk by itself, so look at it before you go.';
 const SERIOUS_INTRO = 'Your answers include something that matters more than any score.';
 const SERIOUS_OUTRO = "UERA can't tell you whether it's safe to take part, and a low score doesn't change this.";
 function seriousTitle(n){ return n > 1 ? 'Deal with these first' : 'Deal with this first'; }
@@ -5707,6 +6273,7 @@ function renderResults(){
   const flagged = new Set(serious.map(s=>s.id));
   const needsWork = sorted.filter(c=>flagged.has(c.id)).concat(sorted.filter(c=>c.score>=34 && !flagged.has(c.id)));
   const onTrack = sorted.filter(c=>c.score<34 && !flagged.has(c.id));
+  const hidden = hiddenAnswers(new Set(onTrack.map(c=>c.id)));
   const dateStr = state.eventDate ? new Date(state.eventDate+'T00:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) : '';
   const dText = daysUntilText(state.eventDate);
   const phaseLabel = phaseCopy(state.phase).short;
@@ -5728,7 +6295,9 @@ ${seriousHTML(serious)}
         <div class="score-num" style="color:${tier.onDark}">${overall}</div>
         <div class="score-suffix">/ 100 overall risk</div>
       </div>
-      <div class="tier-pill" style="background:${tier.strong};color:#fff;">${tier.label} Risk</div>
+      ${serious.length
+        ? `<div class="tier-pill" style="background:var(--high-strong);color:#fff;">${seriousTitle(serious.length)}</div>`
+        : `<div class="tier-pill" style="background:${tier.strong};color:#fff;">${tier.label} Risk</div>`}
       <div class="btn-row no-print" style="margin-top:24px;">
         <button type="button" class="btn ghost-dark" id="compareFromResultsBtn">Compare With a Previous Assessment &rarr;</button>
       </div>
@@ -5758,7 +6327,7 @@ ${seriousHTML(serious)}
           const t = tierOf(c.score);
           return `
           <div class="priority-card" style="border-left-color:${flagged.has(c.id) ? 'var(--high)' : t.color}">
-            <h3>${escapeHtml(c.name)} <span class="tier-tag" style="background:${t.bg};color:${t.ink}">${c.score}/100 · ${t.label}</span>${flagged.has(c.id) ? '<span class="tier-tag" style="background:var(--high-bg);color:var(--high-ink)">Serious answer</span>' : ''}<button type="button" class="info-btn" data-cat-id="${c.id}" aria-label="Learn more about ${escapeHtml(c.name)}">i</button></h3>
+            <h3>${escapeHtml(c.name)} <span class="tier-tag" style="background:${t.bg};color:${t.ink}">${c.score}/100${flagged.has(c.id) ? '' : ' · '+t.label}</span>${flagged.has(c.id) ? '<span class="tier-tag" style="background:var(--high-bg);color:var(--high-ink)">Serious answer</span>' : ''}<button type="button" class="info-btn" data-cat-id="${c.id}" aria-label="Learn more about ${escapeHtml(c.name)}">i</button></h3>
             <p>${escapeHtml(c.remediation.summary)}</p>
             <ul class="checklist">
               ${c.remediation.actions.map((a,ai)=>`
@@ -5772,6 +6341,15 @@ ${seriousHTML(serious)}
           </div>`;
         }).join('')}
       </div>
+
+      ${hidden.length ? `
+      <div class="hidden-strip">
+        <h3>${HIDDEN_TITLE}</h3>
+        <p>${HIDDEN_INTRO}</p>
+        <ul>${hidden.map(h=>`
+          <li><strong>${escapeHtml(h.name)}:</strong> ${escapeHtml(h.q)}<br>You answered: ${escapeHtml(h.answer)}</li>`).join('')}
+        </ul>
+      </div>` : ''}
 
       ${onTrack.length ? `
       <div class="on-track-strip">
