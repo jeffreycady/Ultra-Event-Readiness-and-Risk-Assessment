@@ -38,6 +38,7 @@ theme.css, theme.js                Shared jcady.org design system (see THEME.md)
 partners/                          Coach partner list and logos (see partners/README.md)
 docs/ARCHITECTURE.md               How it fits together, with UML diagrams
 docs/UI-SPEC.md                    One-page UI spec
+docs/ACCIDENT-TESTS.md             How UERA is tested against real accident reports, with results
 llms.txt, robots.txt, sitemap.xml  Search and AI discovery files
 SECURITY.md                        How to report a vulnerability
 LICENSE.md                         License
@@ -48,6 +49,8 @@ LICENSE.md                         License
 The questions live in the CSV, not in the code. Changing a question means editing the CSV and opening a pull request. A GitHub Action parses the CSV, rebuilds the data inside `index.html`, runs the regression suite, and on `main` commits the rebuilt file, which Cloudflare then publishes. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Answers that set off the red "Deal with this first" warning are marked in the CSV's last two columns. The answer there must match the option word for word: if you reword one, reword both, or the build stops.
+
+A `Y` in the `Show If Risky` column marks a question where one poor answer is a danger by itself. Such an answer is listed on the results page even when its checkpoint scores Low.
 
 ## Run it locally
 
