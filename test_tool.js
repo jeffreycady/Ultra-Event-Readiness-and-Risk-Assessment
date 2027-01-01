@@ -244,6 +244,14 @@ async function main() {
       check(`${type}: a checkpoint with a serious answer is never "On track"`, offTrack);
       check(`${type}: that checkpoint comes first in the remediation plan`, cards);
       check(`${type}: scores are the same as before`, sameScore);
+      if (type === 'ultra') {
+        const ins = win.eval(`(()=>{ const a=getLiveAssessmentData(); const old=Object.assign({},a); delete old.sa;
+          const g=(x,y)=>{ const h=harmonizeForCompare(x,y); return generateInsights(h.before,h.after); };
+          return JSON.stringify({now:g(old,a), then:g(a,old)}); })()`);
+        const { now, then } = JSON.parse(ins);
+        check('Compare names a serious answer in the latest report, and reads older reports without one',
+          now.insights[0].startsWith('Deal with this first') && now.stillWeak.length === 1 && !then.insights.some(i => i.startsWith('Deal with')));
+      }
       // Risky answers inside low scores: each marked question must show when it's the only poor answer, and none without one.
       win.eval(`state.answers=CATEGORIES.map((c,i)=>getQuestions(i).map(()=>0)); render(false);`);
       check(`${type}: no list of risky answers when there are none`, !doc.querySelector('.hidden-strip') && doc.querySelector('.tier-pill').textContent.includes('Low'));
@@ -257,14 +265,6 @@ async function main() {
       }
       check(`${type}: a risky answer inside a low score is listed`, listed);
       check(`${type}: no JS errors (${jsErrors.join('; ')})`, !jsErrors.length);
-      if (type === 'ultra') {
-        const ins = win.eval(`(()=>{ const a=getLiveAssessmentData(); const old=Object.assign({},a); delete old.sa;
-          const g=(x,y)=>{ const h=harmonizeForCompare(x,y); return generateInsights(h.before,h.after); };
-          return JSON.stringify({now:g(old,a), then:g(a,old)}); })()`);
-        const { now, then } = JSON.parse(ins);
-        check('Compare names a serious answer in the latest report, and reads older reports without one',
-          now.insights[0].startsWith('Deal with this first') && now.stillWeak.length === 1 && !then.insights.some(i => i.startsWith('Deal with')));
-      }
       win.close();
     }
     const pdfText = await runPdfSmokeTest(rawHtml, null, null, w => w.eval("state.answers[CATEGORIES.findIndex(c=>c.id==='medical')][0]=2; render(false);"));
